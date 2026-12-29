@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<PermissionSet xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Assign directly to administrators, integrations, service accounts, and other users that must never be automatically deactivated. Grants no access.</description>
+    <label>Inactive User Deactivation Exemption</label>
+</PermissionSet>
