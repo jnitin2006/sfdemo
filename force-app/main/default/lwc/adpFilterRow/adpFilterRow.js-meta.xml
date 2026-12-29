@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>false</isExposed>
+    <description>SOQL Studio row for one filter: field, condition and value, plus the smaller query for "found by another query" conditions.</description>
+</LightningComponentBundle>

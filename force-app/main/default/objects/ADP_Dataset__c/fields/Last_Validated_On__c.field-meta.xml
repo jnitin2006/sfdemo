@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Last_Validated_On__c</fullName>
+    <description>Date and time the dataset&apos;s query last passed all checks. Set by SOQL Studio.</description>
+    <inlineHelpText>When this dataset was last checked and found to be working.</inlineHelpText>
+    <label>Last Validated On</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

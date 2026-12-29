@@ -1,0 +1,31 @@
+# Secrets and per-user credentials (NEVER commit)
+.env
+.env.local
+.env.*.local
+*.pfx
+*.key
+*.pem
+*.crt
+*.jks
+sfdx-auth*.json
+authurl.txt
+
+# Local SDLC runtime state and caches
+.sdlc/state/
+.sdlc/cache/
+.sdlc/reports/
+.sdlc/logs/
+
+# Salesforce DX local artifacts
+.sf/
+.sfdx/
+.localdevserver/
+coverage/
+**/lwc/jsconfig.json
+node_modules/
+
+# OS / IDE local noise
+.DS_Store
+Thumbs.db
+*.log
+.vscode/*.local.json

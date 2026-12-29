@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- When this dataset was last checked and found to be working. --></help>
+    <label><!-- Last Validated On --></label>
+    <name>Last_Validated_On__c</name>
+</CustomFieldTranslation>

@@ -1,0 +1,65 @@
+<template>
+    <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_medium">
+        <div class="slds-col slds-grow slds-is-relative">
+            <p class="slds-text-title">Records found</p>
+            <template lwc:if={isCounting}>
+                <lightning-spinner alternative-text="Counting records" size="x-small"></lightning-spinner>
+            </template>
+            <p class="slds-text-heading_medium">{countText}</p>
+            <template lwc:if={countError}>
+                <p class="slds-text-color_error" role="alert">{countError}</p>
+            </template>
+        </div>
+        <lightning-button
+            label="Count records"
+            icon-name="utility:number_input"
+            variant="neutral"
+            disabled={countDisabled}
+            onclick={handleCount}
+        ></lightning-button>
+    </div>
+
+    <template lwc:if={isChecking}>
+        <div class="slds-is-relative slds-p-around_large">
+            <lightning-spinner alternative-text="Checking the query" size="small"></lightning-spinner>
+        </div>
+    </template>
+
+    <template lwc:if={errorMessage}>
+        <div class="slds-notify slds-notify_alert slds-alert_error" role="alert">
+            <lightning-icon icon-name="utility:error" size="x-small" variant="inverse" class="slds-m-right_x-small"></lightning-icon>
+            <h2>{errorMessage}</h2>
+        </div>
+    </template>
+
+    <template lwc:if={isIdle}>
+        <p class="slds-text-color_weak">
+            Press <strong>Check</strong> at the bottom to see the finished query and a few example records. Use <strong>Count records</strong> above to find out how many records it matches.
+        </p>
+    </template>
+
+    <template lwc:if={hasResult}>
+        <template lwc:if={hasWarnings}>
+            <div class="slds-m-bottom_small">
+                <template for:each={warnings} for:item="warning">
+                    <div key={warning.key} class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_x-small" role="status">
+                        <lightning-icon icon-name="utility:warning" size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                        <h2>{warning.text}</h2>
+                    </div>
+                </template>
+            </div>
+        </template>
+
+        <div class="slds-m-bottom_small">
+            <p class="slds-text-title">The query SOQL Studio built</p>
+            <pre class="slds-box slds-theme_shade slds-text-font_monospace pv-code pv-query">{result.generatedSoql}</pre>
+        </div>
+
+        <template lwc:if={hasSample}>
+            <div>
+                <p class="slds-text-title">A few example records</p>
+                <pre class="slds-box slds-theme_shade slds-text-font_monospace pv-code pv-sample">{sampleText}</pre>
+            </div>
+        </template>
+    </template>
+</template>

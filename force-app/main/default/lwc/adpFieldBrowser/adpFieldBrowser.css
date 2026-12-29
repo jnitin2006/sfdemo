@@ -1,0 +1,76 @@
+.crumbs__item {
+    display: inline-flex;
+    align-items: center;
+}
+
+.crumbs__link {
+    background: none;
+    border: 0;
+    padding: 0;
+    cursor: pointer;
+    color: #0b5cab;
+}
+
+.crumbs__sep {
+    margin: 0 0.5rem;
+    color: var(--slds-g-color-neutral-base-40, #5b6570);
+}
+
+.crumbs__current {
+    font-weight: 600;
+}
+
+.browser-body {
+    display: flex;
+    flex-direction: column;
+    text-align: left;
+    height: 60vh;
+    min-height: 24rem;
+    overflow: hidden;
+}
+
+/* The trail and search box stay put; only the field list below them scrolls. */
+.browser-top {
+    flex: none;
+    padding-bottom: 0.75rem;
+}
+
+.browser-list {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+}
+
+.rows {
+    border-top: 1px solid var(--slds-g-color-border-base-1, #dfe3e8);
+}
+
+.rows__item {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.5rem 0.25rem;
+    border-bottom: 1px solid var(--slds-g-color-border-base-1, #dfe3e8);
+}
+
+.rows__text {
+    flex: 1;
+    min-width: 0;
+    text-align: left;
+}
+
+.rows__label {
+    font-weight: 500;
+}
+
+.rows__meta {
+    font-size: 0.75rem;
+    color: var(--slds-g-color-neutral-base-40, #5b6570);
+}
+
+.rows__actions {
+    display: flex;
+    align-items: center;
+    white-space: nowrap;
+}

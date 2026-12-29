@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Component__c</fullName>
+    <description>The class or screen that reported this log entry.</description>
+    <externalId>false</externalId>
+    <inlineHelpText>The part of the app that reported this entry, for example a class name.</inlineHelpText>
+    <label>Component</label>
+    <length>255</length>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>Text</type>
+    <unique>false</unique>
+</CustomField>

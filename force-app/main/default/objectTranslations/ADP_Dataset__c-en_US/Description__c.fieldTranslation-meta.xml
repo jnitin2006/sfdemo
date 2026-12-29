@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Write a short note explaining what this dataset finds and why it exists, so others understand it later. --></help>
+    <label><!-- Description --></label>
+    <name>Description__c</name>
+</CustomFieldTranslation>

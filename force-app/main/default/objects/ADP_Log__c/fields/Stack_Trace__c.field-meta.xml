@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Stack_Trace__c</fullName>
+    <description>Technical trail showing where in the code the problem happened. Meant for developers.</description>
+    <inlineHelpText>Technical detail for developers. You can ignore this unless support asks for it.</inlineHelpText>
+    <label>Stack Trace</label>
+    <length>32768</length>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>6</visibleLines>
+</CustomField>

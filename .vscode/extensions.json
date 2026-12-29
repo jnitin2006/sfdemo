@@ -1,0 +1,13 @@
+{
+  "recommendations": [
+    "github.copilot",
+    "github.copilot-chat",
+    "salesforce.salesforcedx-vscode",
+    "salesforce.salesforcedx-vscode-apex",
+    "salesforce.salesforcedx-vscode-lwc",
+    "ms-vscode.powershell",
+    "ms-python.python",
+    "esbenp.prettier-vscode",
+    "redhat.vscode-xml"
+  ]
+}

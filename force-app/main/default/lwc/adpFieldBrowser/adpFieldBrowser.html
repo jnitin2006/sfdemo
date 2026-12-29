@@ -1,0 +1,132 @@
+<template>
+    <section
+        role="dialog"
+        tabindex="-1"
+        aria-modal="true"
+        aria-labelledby="adp-field-browser-title"
+        class="slds-modal slds-fade-in-open slds-modal_medium"
+    >
+        <div class="slds-modal__container">
+            <header class="slds-modal__header">
+                <lightning-button-icon
+                    class="slds-modal__close"
+                    icon-name="utility:close"
+                    variant="bare-inverse"
+                    size="large"
+                    alternative-text="Close"
+                    title="Close"
+                    onclick={handleClose}
+                ></lightning-button-icon>
+                <h2 id="adp-field-browser-title" class="slds-modal__title slds-hyphenate">Choose a field</h2>
+            </header>
+
+            <div class="slds-modal__content slds-p-around_medium browser-body">
+                <div class="browser-top">
+                <nav class="crumbs slds-m-bottom_small" aria-label="Where you are">
+                    <template for:each={crumbs} for:item="crumb">
+                        <span key={crumb.key} class="crumbs__item">
+                            <template lwc:if={crumb.isLast}>
+                                <span class="crumbs__current" title={crumb.title}>{crumb.label}</span>
+                            </template>
+                            <template lwc:else>
+                                <button type="button" class="crumbs__link" title={crumb.title} data-index={crumb.index} onclick={handleCrumb}>
+                                    {crumb.label}
+                                </button>
+                                <span class="crumbs__sep" aria-hidden="true">&gt;&gt;</span>
+                            </template>
+                        </span>
+                    </template>
+                </nav>
+
+                <lightning-input
+                    type="search"
+                    label="Search fields"
+                    variant="label-hidden"
+                    placeholder="Search by name"
+                    value={searchText}
+                    onchange={handleSearch}
+                ></lightning-input>
+                </div>
+
+                <div class="browser-list slds-is-relative">
+                    <template lwc:if={isLoading}>
+                        <lightning-spinner alternative-text="Loading fields" size="small"></lightning-spinner>
+                    </template>
+
+                    <template lwc:if={errorMessage}>
+                        <p class="slds-text-color_error" role="alert">{errorMessage}</p>
+                    </template>
+
+                    <template lwc:if={hasRows}>
+                        <ul class="rows">
+                            <template for:each={rows} for:item="row">
+                                <li key={row.key} class="rows__item">
+                                    <template lwc:if={multiple}>
+                                        <template lwc:if={row.canChoose}>
+                                            <lightning-input
+                                                type="checkbox"
+                                                label={row.label}
+                                                variant="label-hidden"
+                                                class="slds-m-right_small"
+                                                checked={row.isTicked}
+                                                data-path={row.path}
+                                                onchange={handleTick}
+                                            ></lightning-input>
+                                        </template>
+                                    </template>
+                                    <div class="rows__text">
+                                        <p class="rows__label">{row.label}</p>
+                                        <p class="rows__meta">{row.apiName} &middot; {row.typeLabel}</p>
+                                        <template lwc:if={row.pointsToMany}>
+                                            <p class="rows__meta">Links to several kinds of record, so it cannot be opened.</p>
+                                        </template>
+                                    </div>
+                                    <div class="rows__actions">
+                                        <template lwc:if={row.showChoose}>
+                                            <lightning-button-icon
+                                                icon-name="utility:check"
+                                                alternative-text="Choose this field"
+                                                title="Choose this field"
+                                                variant="border"
+                                                data-path={row.path}
+                                                onclick={handleChoose}
+                                            ></lightning-button-icon>
+                                        </template>
+                                        <template lwc:if={row.showUsed}>
+                                            <span class="rows__meta">Already added</span>
+                                        </template>
+                                        <template lwc:if={row.canOpen}>
+                                            <lightning-button-icon
+                                                icon-name="utility:add"
+                                                variant="border-filled"
+                                                class="slds-m-left_x-small"
+                                                alternative-text={row.openLabel}
+                                                title={row.openLabel}
+                                                data-field={row.apiName}
+                                                onclick={handleOpen}
+                                            ></lightning-button-icon>
+                                        </template>
+                                    </div>
+                                </li>
+                            </template>
+                        </ul>
+                        <template lwc:if={isCut}>
+                            <p class="slds-text-color_weak slds-m-top_small">{cutMessage}</p>
+                        </template>
+                    </template>
+                    <template lwc:else>
+                        <p class="slds-text-color_weak">No fields match. Try a different word.</p>
+                    </template>
+                </div>
+            </div>
+
+            <footer class="slds-modal__footer">
+                <lightning-button label="Cancel" variant="neutral" onclick={handleClose}></lightning-button>
+                <template lwc:if={multiple}>
+                    <lightning-button label={doneLabel} variant="brand" class="slds-m-left_x-small" onclick={handleDone}></lightning-button>
+                </template>
+            </footer>
+        </div>
+    </section>
+    <div class="slds-backdrop slds-backdrop_open" role="presentation"></div>
+</template>

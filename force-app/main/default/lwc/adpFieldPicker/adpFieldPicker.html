@@ -1,0 +1,37 @@
+<template>
+    <div class="slds-form-element">
+        <template lwc:if={showLabel}>
+            <label class="slds-form-element__label">{label}</label>
+        </template>
+        <div class="slds-form-element__control slds-grid slds-grid_vertical-align-center">
+            <template lwc:if={singleMode}>
+                <button type="button" class="fb" title={buttonLabel} disabled={noObject} onclick={handleOpen}>
+                    <span class={valueClass}>{displayText}</span>
+                    <lightning-icon icon-name="utility:search" size="xx-small" class="fb__icon"></lightning-icon>
+                </button>
+            </template>
+            <template lwc:else>
+                <lightning-button
+                    label={buttonLabel}
+                    icon-name="utility:search"
+                    variant="neutral"
+                    disabled={noObject}
+                    onclick={handleOpen}
+                ></lightning-button>
+            </template>
+        </div>
+    </div>
+    <template lwc:if={isOpen}>
+        <c-adp-field-browser
+            object-api-name={objectApiName}
+            purpose={purpose}
+            excluded-paths={excludedPaths}
+            value={value}
+            multiple={multiple}
+            selected-paths={selectedPaths}
+            onapply={handleApply}
+            onselect={handleSelect}
+            onclose={handleClose}
+        ></c-adp-field-browser>
+    </template>
+</template>

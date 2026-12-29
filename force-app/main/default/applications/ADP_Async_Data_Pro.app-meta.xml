@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomApplication xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Home for Async Data Pro: datasets built in SOQL Studio and the logs the framework keeps.</description>
+    <formFactors>Large</formFactors>
+    <isNavAutoTempTabsDisabled>false</isNavAutoTempTabsDisabled>
+    <isNavPersonalizationDisabled>false</isNavPersonalizationDisabled>
+    <isNavTabPersistenceDisabled>false</isNavTabPersistenceDisabled>
+    <isOmniPinnedViewEnabled>false</isOmniPinnedViewEnabled>
+    <label>Async Data Pro</label>
+    <navType>Standard</navType>
+    <tabs>ADP_Dataset__c</tabs>
+    <tabs>ADP_Log__c</tabs>
+    <tabs>ADP_Dataset_Transfer</tabs>
+    <uiType>Lightning</uiType>
+</CustomApplication>

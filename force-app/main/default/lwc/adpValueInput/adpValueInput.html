@@ -1,0 +1,150 @@
+<template>
+    <template lwc:if={needsNoValue}>
+        <p class="slds-text-color_weak slds-truncate" title="This condition needs no value.">No value needed</p>
+    </template>
+
+    <template lwc:if={isPicklistDual}>
+        <lightning-dual-listbox
+            name="picklistValues"
+            label="Values"
+            source-label="Available"
+            selected-label="Chosen"
+            options={picklistOptions}
+            value={selectedPicklistValues}
+            onchange={handleDualList}
+        ></lightning-dual-listbox>
+    </template>
+
+    <template lwc:if={showRows}>
+        <template for:each={rows} for:item="row">
+            <div key={row.key} class="slds-grid slds-grid_vertical-align-center slds-m-bottom_xx-small">
+                <template lwc:if={row.isDateRow}>
+                    <div class="slds-col slds-p-right_x-small">
+                        <lightning-combobox
+                            name="dateKind"
+                            label="Compare with"
+                            variant="label-hidden"
+                            options={dateKindOptions}
+                            value={row.dateKind}
+                            data-index={row.index}
+                            onchange={handleDateKind}
+                        ></lightning-combobox>
+                    </div>
+                </template>
+                <div class="slds-col slds-grow slds-p-right_x-small">
+                    <template lwc:if={row.showDateWord}>
+                        <lightning-combobox
+                            name="dateWord"
+                            label="Date word"
+                            variant="label-hidden"
+                            placeholder="Choose a date word"
+                            options={dateWordOptions}
+                            value={row.text}
+                            data-index={row.index}
+                            onchange={handleDateWord}
+                        ></lightning-combobox>
+                    </template>
+                    <template lwc:if={row.showExactDate}>
+                        <lightning-input
+                            type="date"
+                            label="Date"
+                            variant="label-hidden"
+                            value={row.text}
+                            data-index={row.index}
+                            onchange={handleText}
+                        ></lightning-input>
+                    </template>
+                    <template lwc:if={row.showExactDateTime}>
+                        <lightning-input
+                            type="datetime"
+                            label="Date and time"
+                            variant="label-hidden"
+                            value={row.text}
+                            data-index={row.index}
+                            onchange={handleText}
+                        ></lightning-input>
+                    </template>
+                    <template lwc:if={row.showYesNo}>
+                        <lightning-combobox
+                            name="yesNo"
+                            label="Value"
+                            variant="label-hidden"
+                            placeholder="Choose Yes or No"
+                            options={yesNoOptions}
+                            value={row.text}
+                            data-index={row.index}
+                            onchange={handleText}
+                        ></lightning-combobox>
+                    </template>
+                    <template lwc:if={row.showNumber}>
+                        <lightning-input
+                            type="number"
+                            step="any"
+                            label="Number"
+                            variant="label-hidden"
+                            placeholder="Number"
+                            value={row.text}
+                            data-index={row.index}
+                            onchange={handleNumber}
+                        ></lightning-input>
+                    </template>
+                    <template lwc:if={row.showPicklist}>
+                        <lightning-combobox
+                            name="picklist"
+                            label="Value"
+                            variant="label-hidden"
+                            placeholder="Choose a value"
+                            options={picklistOptions}
+                            value={row.text}
+                            data-index={row.index}
+                            onchange={handleText}
+                        ></lightning-combobox>
+                    </template>
+                    <template lwc:if={row.showText}>
+                        <lightning-input
+                            type="text"
+                            label="Value"
+                            variant="label-hidden"
+                            placeholder="Type a value"
+                            value={row.text}
+                            data-index={row.index}
+                            onchange={handleText}
+                        ></lightning-input>
+                    </template>
+                </div>
+                <template lwc:if={row.showDateNumber}>
+                    <div class="slds-col slds-p-right_x-small">
+                        <lightning-input
+                            type="number"
+                            label="How many (N)"
+                            variant="label-hidden"
+                            placeholder="How many (N)"
+                            min="1"
+                            value={row.literalNumber}
+                            data-index={row.index}
+                            onchange={handleDateWordNumber}
+                        ></lightning-input>
+                    </div>
+                </template>
+                <template lwc:if={row.canRemove}>
+                    <lightning-button-icon
+                        icon-name="utility:delete"
+                        alternative-text="Remove this value"
+                        title="Remove this value"
+                        variant="bare"
+                        data-index={row.index}
+                        onclick={handleRemove}
+                    ></lightning-button-icon>
+                </template>
+            </div>
+        </template>
+        <template lwc:if={canAddRow}>
+            <lightning-button
+                label="Add another value"
+                icon-name="utility:add"
+                variant="base"
+                onclick={handleAdd}
+            ></lightning-button>
+        </template>
+    </template>
+</template>

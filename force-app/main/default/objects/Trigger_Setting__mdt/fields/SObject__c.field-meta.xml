@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SObject__c</fullName>
+    <description>Links this trigger setting to a specific Salesforce object (e.g., Account, Contact, Custom Object)</description>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <inlineHelpText>Select the Salesforce object that this trigger handler applies to</inlineHelpText>
+    <label>SObject</label>
+    <referenceTo>EntityDefinition</referenceTo>
+    <relationshipLabel>Trigger Settings</relationshipLabel>
+    <relationshipName>Trigger_Settings</relationshipName>
+    <required>true</required>
+    <type>MetadataRelationship</type>
+    <unique>false</unique>
+</CustomField>

@@ -1,0 +1,135 @@
+<template>
+    <div class="fr slds-m-bottom_x-small">
+        <div class={lineClass}>
+            <div class="fr__cell">
+                <c-adp-field-picker
+                    object-api-name={objectApiName}
+                    label="Field to check"
+                    hide-label
+                    purpose="filter"
+                    value={condition.fieldPath}
+                    onchange={handleField}
+                ></c-adp-field-picker>
+            </div>
+            <template lwc:if={hasField}>
+                <div class="fr__cell">
+                    <lightning-combobox
+                        name="comparison"
+                        label="Condition"
+                        variant="label-hidden"
+                        placeholder="Choose a condition"
+                        options={comparisonOptions}
+                        value={condition.comparison}
+                        onchange={handleComparison}
+                    ></lightning-combobox>
+                </div>
+                <template lwc:if={showValue}>
+                    <div class="fr__cell">
+                        <c-adp-value-input
+                            filter-choices={filterChoices}
+                            comparison={condition.comparison}
+                            values={condition.values}
+                            onchange={handleValues}
+                        ></c-adp-value-input>
+                    </div>
+                </template>
+                <template lwc:if={hasFunctionChoices}>
+                    <div class="fr__cell">
+                        <lightning-combobox
+                            name="fieldFunction"
+                            label="Look at the field as"
+                            variant="label-hidden"
+                            options={functionOptions}
+                            value={functionValue}
+                            title="Normally leave this as the plain value. Other choices check a part of a date, or the label of a picklist."
+                            onchange={handleFunction}
+                        ></lightning-combobox>
+                    </div>
+                </template>
+            </template>
+            <lightning-button-icon
+                icon-name="utility:delete"
+                alternative-text="Remove this filter"
+                title="Remove this filter"
+                variant="bare"
+                class="fr__remove"
+                onclick={handleRemove}
+            ></lightning-button-icon>
+        </div>
+
+        <template lwc:if={hasField}>
+                    <template lwc:if={isDistance}>
+                        <div class="slds-grid slds-wrap slds-m-top_x-small">
+                            <div class="slds-col slds-size_1-of-3 slds-p-right_x-small">
+                                <lightning-input
+                                    type="number"
+                                    step="any"
+                                    label="Latitude"
+                                    min="-90"
+                                    max="90"
+                                    value={condition.latitude}
+                                    onchange={handleLatitude}
+                                ></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-3 slds-p-right_x-small">
+                                <lightning-input
+                                    type="number"
+                                    step="any"
+                                    label="Longitude"
+                                    min="-180"
+                                    max="180"
+                                    value={condition.longitude}
+                                    onchange={handleLongitude}
+                                ></lightning-input>
+                            </div>
+                            <div class="slds-col slds-size_1-of-3">
+                                <lightning-combobox
+                                    name="unit"
+                                    label="Distance in"
+                                    options={distanceUnitOptions}
+                                    value={unitValue}
+                                    onchange={handleUnit}
+                                ></lightning-combobox>
+                            </div>
+                        </div>
+                    </template>
+
+                    <template lwc:if={isSubquery}>
+                        <div class="slds-m-top_small slds-box slds-box_x-small slds-theme_shade">
+                            <p class="slds-text-title slds-m-bottom_x-small">
+                                Match records found by another, smaller query
+                            </p>
+                            <c-adp-object-picker
+                                label="Look in (object)"
+                                value={subqueryObject}
+                                onchange={handleSubqueryObject}
+                            ></c-adp-object-picker>
+                            <template lwc:if={subqueryHasObject}>
+                                <div class="slds-m-top_x-small">
+                                    <c-adp-field-picker
+                                        object-api-name={subqueryObject}
+                                        label="Take this field from the found records"
+                                        purpose="select"
+                                        value={subquery.selectFieldName}
+                                        onchange={handleSubqueryField}
+                                    ></c-adp-field-picker>
+                                </div>
+                                <div class="slds-m-top_x-small">
+                                    <p class="slds-text-title slds-m-bottom_x-small">Only records that match</p>
+                                    <c-adp-filter-group
+                                        object-api-name={subqueryObject}
+                                        group={subquery.filter}
+                                        is-root
+                                        onchange={handleSubqueryFilter}
+                                    ></c-adp-filter-group>
+                                </div>
+                            </template>
+                        </div>
+                    </template>
+        </template>
+
+        <template lwc:if={errorMessage}>
+            <p class="slds-text-color_error slds-m-top_x-small" role="alert">{errorMessage}</p>
+        </template>
+    </div>
+</template>

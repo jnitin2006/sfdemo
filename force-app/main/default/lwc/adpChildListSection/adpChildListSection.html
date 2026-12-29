@@ -1,0 +1,89 @@
+<template>
+    <template lwc:if={noObject}>
+        <p class="slds-text-color_weak">Choose the main object on the Query tab first. Then you can add child lists here.</p>
+    </template>
+    <template lwc:else>
+        <div class="slds-grid slds-gutters slds-wrap">
+            <div class="slds-col slds-size_1-of-1 slds-large-size_1-of-5">
+                <div class="slds-grid slds-grid_vertical-align-end slds-m-bottom_small">
+                    <div class="slds-col slds-grow">
+                        <c-adp-relationship-picker
+                            object-api-name={parentObject}
+                            label="Add a child list"
+                            value={pendingName}
+                            used-names={usedNames}
+                            onchange={handlePick}
+                        ></c-adp-relationship-picker>
+                    </div>
+                    <div class="slds-col slds-no-flex slds-p-left_x-small">
+                        <lightning-button-icon
+                            icon-name="utility:add"
+                            alternative-text="Add child list"
+                            title="Add child list"
+                            variant="border-filled"
+                            disabled={addDisabled}
+                            onclick={handleAdd}
+                        ></lightning-button-icon>
+                    </div>
+                </div>
+                <template lwc:if={limitReached}>
+                    <p class="slds-text-color_weak slds-m-bottom_small">{limitMessage}</p>
+                </template>
+                <template lwc:if={hasItems}>
+                    <lightning-vertical-navigation
+                        selected-item={activeKey}
+                        onselect={handleSelect}
+                        compact
+                    >
+                        <lightning-vertical-navigation-section label="Child lists added">
+                            <template for:each={navItems} for:item="nav">
+                                <lightning-vertical-navigation-item
+                                    key={nav.key}
+                                    label={nav.label}
+                                    name={nav.name}
+                                ></lightning-vertical-navigation-item>
+                            </template>
+                        </lightning-vertical-navigation-section>
+                    </lightning-vertical-navigation>
+                </template>
+            </div>
+
+            <div class="slds-col slds-size_1-of-1 slds-large-size_4-of-5">
+                <template lwc:if={activeChild}>
+                    <div class="slds-grid slds-grid_vertical-align-center slds-m-bottom_small">
+                        <h3 class="slds-text-heading_small slds-col slds-grow">{activeTitle}</h3>
+                        <lightning-button-icon
+                            icon-name="utility:delete"
+                            alternative-text="Remove this child list"
+                            title="Remove this child list"
+                            variant="border"
+                            onclick={handleRemove}
+                        ></lightning-button-icon>
+                    </div>
+                    <c-adp-query-block
+                        object-api-name={activeChildObject}
+                        query={activeChild}
+                        onchange={handleBlockChange}
+                    >
+                        <div slot="from">
+                            <lightning-input
+                                label="Records come from (object)"
+                                value={activeChildObject}
+                                readonly
+                                field-level-help="A child list always shows the related records of the main object. The object is fixed by the list you picked."
+                            ></lightning-input>
+                        </div>
+                    </c-adp-query-block>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak">
+                        No child lists yet. A child list shows related records under each main record, such as the Contacts of each Account. Add one from the box on the left.
+                    </p>
+                </template>
+            </div>
+        </div>
+        <template lwc:if={errorMessage}>
+            <p class="slds-text-color_error slds-m-top_small" role="alert">{errorMessage}</p>
+        </template>
+    </template>
+</template>

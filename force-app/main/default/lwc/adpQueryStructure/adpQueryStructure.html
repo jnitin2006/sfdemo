@@ -1,0 +1,63 @@
+<template>
+    <section class="qs">
+        <header class="qs__band">
+            <span class="qs__title">Query structure</span>
+            <span class="qs__sub">Outline of your query</span>
+        </header>
+        <div class="qs__body">
+
+        <template lwc:if={hasObject}>
+            <div class="qs__scroll">
+                <ul class="qs__tree">
+                    <li class="qs__node qs__node_root">
+                        <lightning-icon icon-name="standard:account" size="xx-small" class="qs__icon"></lightning-icon>
+                        <span class="qs__text">{objectApiName}</span>
+                        <span class="qs__tag">Base</span>
+                    </li>
+                    <li class="qs__group">
+                        <span class="qs__group-title">{fieldsTitle}</span>
+                        <ul class="qs__list">
+                            <template for:each={fields} for:item="field">
+                                <li key={field.key} class="qs__leaf">
+                                    <span class="qs__text">{field.text}</span>
+                                    <span class="qs__tag">{field.mark}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </li>
+                    <li class="qs__group">
+                        <span class="qs__group-title">{childrenTitle}</span>
+                        <template lwc:if={hasChildren}>
+                            <ul class="qs__list">
+                                <template for:each={children} for:item="child">
+                                    <li key={child.key} class="qs__leaf">
+                                        <span class="qs__text">{child.text}</span>
+                                        <span class="qs__tag">{child.detail}</span>
+                                    </li>
+                                </template>
+                            </ul>
+                        </template>
+                    </li>
+                    <li class="qs__group">
+                        <span class="qs__group-title">{conditionsTitle}</span>
+                    </li>
+                    <li class="qs__group">
+                        <span class="qs__group-title">{sortTitle}</span>
+                        <ul class="qs__list">
+                            <template for:each={sortRules} for:item="rule">
+                                <li key={rule.key} class="qs__leaf">
+                                    <span class="qs__text">{rule.text}</span>
+                                    <span class="qs__tag">{rule.detail}</span>
+                                </li>
+                            </template>
+                        </ul>
+                    </li>
+                </ul>
+            </div>
+        </template>
+        <template lwc:else>
+            <p class="qs__hint">Choose an object to start.</p>
+        </template>
+        </div>
+    </section>
+</template>

@@ -1,0 +1,89 @@
+<template>
+    <lightning-card title="Dataset transfer" icon-name="standard:data_streams">
+        <div class="slds-p-horizontal_medium">
+            <p class="slds-m-bottom_small">
+                Move datasets to another org. Export saves the datasets you choose into a file. Import reads such a file.
+                Imported datasets are checked in this org first and always arrive switched off.
+            </p>
+
+            <lightning-tabset variant="scoped">
+                <lightning-tab label="Export">
+                    <template lwc:if={hasDatasets}>
+                        <lightning-datatable
+                            key-field="datasetId"
+                            data={datasets}
+                            columns={datasetColumns}
+                            onrowselection={handleSelection}
+                        ></lightning-datatable>
+                        <div class="slds-m-top_small">
+                            <lightning-button
+                                label="Export selected datasets"
+                                variant="brand"
+                                icon-name="utility:download"
+                                disabled={exportDisabled}
+                                onclick={handleExport}
+                            ></lightning-button>
+                        </div>
+                    </template>
+                    <template lwc:else>
+                        <p class="slds-text-color_weak">There are no datasets to export yet.</p>
+                    </template>
+                    <template lwc:if={exportError}>
+                        <p class="slds-text-color_error slds-m-top_small" role="alert">{exportError}</p>
+                    </template>
+                </lightning-tab>
+
+                <lightning-tab label="Import">
+                    <template lwc:if={noPermission}>
+                        <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+                            <h2>Only people with the ADP SOQL Designer permission can import datasets.</h2>
+                        </div>
+                    </template>
+                    <lightning-input
+                        type="file"
+                        label="Export file"
+                        accept=".json"
+                        disabled={noPermission}
+                        field-level-help="Choose a file that was made by Export in SOQL Studio. At most 20 datasets can be imported at a time."
+                        onchange={handleFile}
+                    ></lightning-input>
+                    <p class="slds-text-color_weak slds-m-top_x-small">{fileLabel}</p>
+
+                    <lightning-combobox
+                        name="onNameClash"
+                        label="If a dataset with the same name already exists"
+                        options={clashOptions}
+                        value={onNameClash}
+                        class="slds-m-top_small"
+                        onchange={handleClash}
+                    ></lightning-combobox>
+
+                    <div class="slds-m-top_small">
+                        <lightning-button
+                            label="Import datasets"
+                            variant="brand"
+                            icon-name="utility:upload"
+                            disabled={importDisabled}
+                            onclick={handleImport}
+                        ></lightning-button>
+                    </div>
+
+                    <template lwc:if={importError}>
+                        <p class="slds-text-color_error slds-m-top_small" role="alert">{importError}</p>
+                    </template>
+
+                    <template lwc:if={hasResults}>
+                        <div class="slds-m-top_medium">
+                            <lightning-datatable
+                                key-field="key"
+                                data={importResults}
+                                columns={resultColumns}
+                                hide-checkbox-column
+                            ></lightning-datatable>
+                        </div>
+                    </template>
+                </lightning-tab>
+            </lightning-tabset>
+        </div>
+    </lightning-card>
+</template>

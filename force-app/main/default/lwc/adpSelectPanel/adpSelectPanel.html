@@ -1,0 +1,61 @@
+<template>
+    <template lwc:if={noObject}>
+        <p class="slds-text-color_weak">Choose an object first, then pick the fields you want to see.</p>
+    </template>
+    <template lwc:else>
+        <div class="sel">
+                <c-adp-field-picker
+                    object-api-name={objectApiName}
+                    label="Fields to show"
+                    purpose="select"
+                    multiple
+                    selected-paths={chosenPaths}
+                    onselectionchange={handleFieldsChosen}
+                ></c-adp-field-picker>
+        <template lwc:if={hasRows}>
+            <ul class="chips">
+                <template for:each={rows} for:item="row">
+                    <li key={row.key} class="chip">
+                        <span class="chip__text" title={row.fieldPath}>{row.fieldPath}</span>
+                        <lightning-button-menu
+                            icon-size="x-small"
+                            variant="bare"
+                            menu-alignment="auto"
+                            alternative-text="Options for this field"
+                            data-index={row.index}
+                            onselect={handleMenu}
+                        >
+                            <lightning-menu-item value="move:-1" label="Move earlier"></lightning-menu-item>
+                            <lightning-menu-item value="move:1" label="Move later"></lightning-menu-item>
+                            <template for:each={row.functionOptions} for:item="option">
+                                <lightning-menu-item
+                                    key={option.value}
+                                    value={option.menuValue}
+                                    label={option.label}
+                                    checked={option.isChosen}
+                                ></lightning-menu-item>
+                            </template>
+                        </lightning-button-menu>
+                        <lightning-button-icon
+                            icon-name="utility:close"
+                            alternative-text="Remove this field"
+                            title="Remove this field"
+                            variant="bare"
+                            size="small"
+                            data-index={row.index}
+                            onclick={handleRemove}
+                        ></lightning-button-icon>
+                    </li>
+                </template>
+            </ul>
+        </template>
+        </div>
+        <template lwc:if={showEmptyHint}>
+            <p class="slds-text-color_weak slds-m-top_x-small">No fields chosen yet. Pick at least one field to show.</p>
+        </template>
+
+        <template lwc:if={errorMessage}>
+            <p class="slds-text-color_error slds-m-top_x-small" role="alert">{errorMessage}</p>
+        </template>
+    </template>
+</template>

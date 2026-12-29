@@ -1,0 +1,16 @@
+<template>
+    <lightning-combobox
+        name="object"
+        label={label}
+        placeholder="Choose an object"
+        options={options}
+        value={value}
+        disabled={disabled}
+        field-level-help="The type of record this query looks for, such as Account or Contact."
+        required
+        onchange={handleChange}
+    ></lightning-combobox>
+    <template lwc:if={errorMessage}>
+        <p class="slds-text-color_error slds-m-top_x-small" role="alert">{errorMessage}</p>
+    </template>
+</template>

@@ -1,0 +1,83 @@
+<template>
+    <div class="qb">
+        <div class="qb__aside">
+            <slot name="aside"></slot>
+        </div>
+
+        <section class="qb__sec qb__source">
+            <div class="qb__source-grid">
+                <div class="qb__half qb__tone_from">
+                    <header class="qb__band">
+                        <span class="qb__num">1</span>
+                        <span class="qb__kw">FROM</span>
+                        <span class="qb__desc">Choose the object to read from</span>
+                    </header>
+                    <div class="qb__body">
+                        <slot name="from"></slot>
+                    </div>
+                </div>
+
+                <div class="qb__half qb__half_divided qb__tone_select">
+                    <header class="qb__band">
+                        <span class="qb__num">2</span>
+                        <span class="qb__kw">SELECT</span>
+                        <span class="qb__desc">Choose the fields to show</span>
+                        <span class="adp-card__meta qb__meta">{fieldsMeta}</span>
+                    </header>
+                    <div class="qb__body">
+                        <template lwc:if={hasObject}>
+                            <c-adp-select-panel
+                                object-api-name={objectApiName}
+                                selection={selection}
+                                onchange={handleSelection}
+                            ></c-adp-select-panel>
+                        </template>
+                        <template lwc:else>
+                            <p class="slds-text-color_weak">Choose an object first, then pick the fields you want to see.</p>
+                        </template>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <template lwc:if={hasObject}>
+            <section class="qb__sec qb__tone_where">
+                <header class="qb__band">
+                    <span class="qb__num">3</span>
+                    <span class="qb__kw">WHERE</span>
+                    <span class="qb__desc">Add filter conditions, with groups if you need them</span>
+                    <span class="adp-card__meta qb__meta">{filtersMeta}</span>
+                </header>
+                <div class="qb__body">
+                    <div class="adp-card__body adp-card__body_filters">
+                        <c-adp-filter-group
+                            object-api-name={objectApiName}
+                            group={filter}
+                            allow-subquery={allowSubquery}
+                            is-root
+                            onchange={handleFilter}
+                        ></c-adp-filter-group>
+                    </div>
+                </div>
+            </section>
+
+            <section class="qb__sec qb__tone_order">
+                <header class="qb__band">
+                    <span class="qb__num">4</span>
+                    <span class="qb__kw">ORDER BY</span>
+                    <span class="qb__desc">Decide how the results are sorted</span>
+                    <span class="adp-card__meta qb__meta">{sortMeta}</span>
+                </header>
+                <div class="qb__body">
+                    <div class="adp-card__body adp-card__body_sort">
+                        <c-adp-order-by-panel
+                            object-api-name={objectApiName}
+                            order-by={orderBy}
+                            onchange={handleOrderBy}
+                        ></c-adp-order-by-panel>
+                    </div>
+                </div>
+            </section>
+        </template>
+    </div>
+</template>

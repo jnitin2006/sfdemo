@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Leave as &apos;Apex&apos; for standard Apex trigger handlers --></help>
+    <label><!-- Type --></label>
+    <name>Type__c</name>
+</CustomFieldTranslation>

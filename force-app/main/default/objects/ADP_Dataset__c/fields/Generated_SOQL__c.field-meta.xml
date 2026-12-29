@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Generated_SOQL__c</fullName>
+    <description>The ready-to-run query built from the saved choices. Created and checked by SOQL Studio; never typed by hand.</description>
+    <inlineHelpText>The finished query that SOQL Studio built from your choices. It is shown for reading only.</inlineHelpText>
+    <label>Generated SOQL</label>
+    <length>32000</length>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>LongTextArea</type>
+    <visibleLines>6</visibleLines>
+</CustomField>

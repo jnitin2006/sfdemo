@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Logged_On__c</fullName>
+    <description>Date and time this entry was recorded.</description>
+    <inlineHelpText>When this entry was recorded.</inlineHelpText>
+    <label>Logged On</label>
+    <required>false</required>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>

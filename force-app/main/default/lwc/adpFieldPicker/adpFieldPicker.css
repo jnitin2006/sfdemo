@@ -1,0 +1,43 @@
+/* The chosen field is a button that looks like a field: the path on the left, a search icon on the right. */
+.fb {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    width: 100%;
+    min-height: 2rem;
+    padding: 0 0.625rem;
+    border: 1px solid #c9ced6;
+    border-radius: 0.25rem;
+    background: #ffffff;
+    font: inherit;
+    text-align: left;
+    cursor: pointer;
+}
+
+.fb:hover:not(:disabled) {
+    border-color: #0b5cab;
+}
+
+.fb:disabled {
+    background: #f3f3f3;
+    cursor: not-allowed;
+}
+
+.fb__text {
+    flex: 1 1 auto;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: #181818;
+}
+
+.fb__text_empty {
+    color: #5c5c5c;
+}
+
+.fb__icon {
+    flex: none;
+    display: inline-flex;
+}

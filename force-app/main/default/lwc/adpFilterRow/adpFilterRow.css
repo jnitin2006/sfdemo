@@ -1,0 +1,37 @@
+/* One filter on one line. A grid keeps every row's columns lined up: field, condition, value, delete
+   (plus a fixed "look at the field as" column at the end when the field offers one). Fixed widths keep every
+   text box and dropdown the same size from row to row, including inside nested groups.. */
+.fr {
+    border: 1px solid #dfe3e8;
+    border-radius: 0.5rem;
+    background: #ffffff;
+    padding: 0.375rem 0.5rem;
+}
+
+.fr__line {
+    display: grid;
+    grid-template-columns: 15rem 14rem minmax(10rem, 1fr) 2rem;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.fr__line_fn {
+    grid-template-columns: 15rem 14rem minmax(10rem, 1fr) 14rem 2rem;
+}
+
+.fr__cell {
+    min-width: 0;
+}
+
+.fr__remove {
+    grid-column: -2 / -1;
+    justify-self: end;
+}
+
+/* Narrow screens: fields stack instead of squeezing. */
+@media (max-width: 40rem) {
+    .fr__line,
+    .fr__line_fn {
+        grid-template-columns: minmax(0, 1fr) 2rem;
+    }
+}

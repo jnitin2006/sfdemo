@@ -1,0 +1,76 @@
+<template>
+    <div class="fg">
+        <div class="fg__header">
+            <div class="fg__seg" role="group" aria-label="How the filters are combined">
+                <template for:each={combineChoices} for:item="choice">
+                    <button
+                        key={choice.value}
+                        type="button"
+                        class={choice.className}
+                        aria-pressed={choice.pressed}
+                        data-value={choice.value}
+                        title={choice.title}
+                        onclick={handleCombine}
+                    >{choice.label}</button>
+                </template>
+            </div>
+            <button
+                type="button"
+                class={notClass}
+                aria-pressed={notPressed}
+                title={notLabel}
+                onclick={handleNot}
+            >Not</button>
+            <span class="fg__spacer"></span>
+            <button type="button" class="fg__btn" onclick={handleAddFilter}>
+                <lightning-icon icon-name="utility:add" size="xx-small" class="fg__icon"></lightning-icon>Add filter
+            </button>
+            <template lwc:if={canAddGroup}>
+                <button type="button" class="fg__btn" onclick={handleAddGroup}>
+                    <lightning-icon icon-name="utility:layers" size="xx-small" class="fg__icon"></lightning-icon>Add group
+                </button>
+            </template>
+            <template lwc:if={canRemove}>
+                <lightning-button-icon
+                    icon-name="utility:delete"
+                    alternative-text="Remove this group"
+                    title="Remove this group"
+                    variant="bare"
+                    onclick={handleRemoveSelf}
+                ></lightning-button-icon>
+            </template>
+        </div>
+
+        <template lwc:if={isEmpty}>
+            <p class="slds-text-color_weak slds-m-bottom_x-small">
+                No filters yet. Without filters, every record of the object is included.
+            </p>
+        </template>
+
+        <template for:each={conditions} for:item="condition">
+            <c-adp-filter-row
+                key={condition.key}
+                data-key={condition.key}
+                object-api-name={objectApiName}
+                condition={condition}
+                allow-subquery={allowSubquery}
+                onchange={handleConditionChange}
+                onremove={handleConditionRemove}
+            ></c-adp-filter-row>
+        </template>
+
+        <template for:each={childGroups} for:item="childGroup">
+            <div key={childGroup.key} class="slds-m-bottom_x-small">
+                <c-adp-filter-group
+                    data-key={childGroup.key}
+                    object-api-name={objectApiName}
+                    group={childGroup}
+                    allow-subquery={allowSubquery}
+                    depth={childDepth}
+                    onchange={handleGroupChange}
+                    onremove={handleGroupRemove}
+                ></c-adp-filter-group>
+            </div>
+        </template>
+    </div>
+</template>

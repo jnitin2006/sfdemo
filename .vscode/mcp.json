@@ -1,0 +1,54 @@
+{
+  "inputs": [
+    {
+      "type": "promptString",
+      "id": "jiraBaseUrl",
+      "description": "JIRA Base URL (e.g., https://yourcompany.atlassian.net or https://jira.company.com)",
+      "password": false
+    },
+    {
+      "type": "promptString",
+      "id": "jiraEmail",
+      "description": "YOUR JIRA Email or Username (leave blank if using Bearer PAT)",
+      "password": false
+    },
+    {
+      "type": "promptString",
+      "id": "jiraApiToken",
+      "description": "YOUR JIRA API Token (Cloud) or Personal Access Token (Server/DC)",
+      "password": true
+    },
+    {
+      "type": "promptString",
+      "id": "gitToken",
+      "description": "YOUR Git Personal Access Token / App Password (GitHub, GitLab, Bitbucket, Azure DevOps)",
+      "password": true
+    }
+  ],
+  "servers": {
+    "jira": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/mcp-servers/jira-mcp/index.js"
+      ],
+      "env": {
+        "SDLC_CONFIG_PATH": "${workspaceFolder}/sdlc.config.json",
+        "JIRA_BASE_URL": "${input:jiraBaseUrl}",
+        "JIRA_EMAIL": "${input:jiraEmail}",
+        "JIRA_API_TOKEN": "${input:jiraApiToken}"
+      }
+    },
+    "git": {
+      "type": "stdio",
+      "command": "node",
+      "args": [
+        "${workspaceFolder}/mcp-servers/git-mcp/index.js"
+      ],
+      "env": {
+        "SDLC_CONFIG_PATH": "${workspaceFolder}/sdlc.config.json",
+        "GIT_TOKEN": "${input:gitToken}"
+      }
+    }
+  }
+}

@@ -1,0 +1,217 @@
+<template>
+    <div class="studio slds-is-relative">
+        <template lwc:if={isBusy}>
+            <lightning-spinner alternative-text="Please wait" size="medium"></lightning-spinner>
+        </template>
+
+        <div class="studio-body slds-p-around_medium">
+            <header class="studio-header">
+                <span class="studio-header__icon">
+                    <lightning-icon icon-name="standard:data_model" size="small" alternative-text="SOQL Studio"></lightning-icon>
+                </span>
+                <div class="studio-header__text">
+                    <p class="studio-header__caption">SOQL Studio</p>
+                    <h2 class="studio-header__title" title={title}>{title}</h2>
+                </div>
+                <template lwc:if={isDirty}>
+                    <span class="studio-badge studio-badge_warning">Unsaved changes</span>
+                </template>
+            </header>
+
+            <template lwc:if={noPermission}>
+                <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+                    <h2>
+                        You can look around, but only people with the ADP SOQL Designer permission can save. Ask an admin to give you that permission set.
+                    </h2>
+                </div>
+            </template>
+
+            <template lwc:if={isLocked}>
+                <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-bottom_small" role="alert">
+                    <h2 class="slds-col slds-grow">
+                        This dataset is switched on, so it is locked. Switch it off to edit it, then switch it back on when you are done.
+                    </h2>
+                    <lightning-button
+                        label="Switch off"
+                        variant="neutral"
+                        disabled={noPermission}
+                        onclick={handleSwitchOff}
+                    ></lightning-button>
+                </div>
+            </template>
+
+            <template lwc:if={hasLoadError}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <h2>{loadError}</h2>
+                </div>
+            </template>
+
+            <nav class="steps" aria-label="Steps">
+                <template for:each={steps} for:item="step">
+                    <button
+                        key={step.value}
+                        type="button"
+                        class={step.className}
+                        data-value={step.value}
+                        aria-current={step.ariaCurrent}
+                        onclick={handleStep}
+                    >
+                        <span class={step.markerClass}>
+                            <template lwc:if={step.isDone}>
+                                <lightning-icon icon-name="utility:check" size="xx-small" alternative-text="Done"></lightning-icon>
+                            </template>
+                            <template lwc:else>{step.number}</template>
+                        </span>
+                        <span class="step__label">{step.label}</span>
+                        <template lwc:if={step.hasProblem}>
+                            <span class="step__dot" title="Needs attention"></span>
+                        </template>
+                    </button>
+                </template>
+            </nav>
+
+            <div class={lockedAreaClass}>
+                <template lwc:if={showDetails}>
+                    <div class="studio-details">
+                        <section class="studio-card">
+                            <h3 class="studio-card__title">About this dataset</h3>
+                            <lightning-input
+                                label="Dataset name"
+                                value={name}
+                                required
+                                max-length="80"
+                                field-level-help="A short, clear name that tells others what this dataset finds."
+                                onchange={handleName}
+                            ></lightning-input>
+                            <lightning-textarea
+                                label="Description"
+                                value={description}
+                                max-length="32000"
+                                class="slds-m-top_small"
+                                field-level-help="Explain what this dataset finds and why it exists, so others understand it later."
+                                onchange={handleDescription}
+                            ></lightning-textarea>
+                            <lightning-input
+                                type="toggle"
+                                label="Switched on"
+                                message-toggle-active="On"
+                                message-toggle-inactive="Off"
+                                checked={isActive}
+                                class="slds-m-top_small"
+                                field-level-help="Turn this on when the dataset is ready for jobs to use. It is only switched on if every check passes. Once on, the dataset is locked until you switch it off."
+                                onchange={handleActive}
+                            ></lightning-input>
+                        </section>
+                        <aside class="studio-card studio-glance">
+                            <h3 class="studio-card__title">At a glance</h3>
+                            <dl class="glance">
+                                <template for:each={glanceItems} for:item="item">
+                                    <div key={item.label} class="glance__row">
+                                        <dt>{item.label}</dt>
+                                        <dd class={item.valueClass}>{item.value}</dd>
+                                    </div>
+                                </template>
+                            </dl>
+                        </aside>
+                    </div>
+                </template>
+
+                <template lwc:if={showQuery}>
+                    <div class="studio-query">
+                        <div class="studio-query__main">
+                        <c-adp-query-block
+                            object-api-name={baseObject}
+                            query={recipe}
+                            allow-subquery
+                            onchange={handleBlockChange}
+                        >
+                            <div slot="from">
+                                <c-adp-object-picker value={baseObject} onchange={handleObject}></c-adp-object-picker>
+                            </div>
+                            <section slot="aside" class="preview">
+                                <header class="preview__band">
+                                    <span class="preview__title">SOQL Preview</span>
+                                    <span class="preview__hint">The query SOQL Studio builds as you go</span>
+                                    <span class={liveStatusClass}>{liveStatus}</span>
+                                </header>
+                                <template lwc:if={hasLiveSoql}>
+                                    <ol class="preview__code">
+                                        <template for:each={liveLines} for:item="line">
+                                            <li key={line.key} class="preview__line">
+                                                <span class="preview__no">{line.number}</span>
+                                                <span class="preview__text">{line.text}</span>
+                                            </li>
+                                        </template>
+                                    </ol>
+                                </template>
+                                <template lwc:else>
+                                    <p class="preview__empty">{liveHint}</p>
+                                </template>
+                            </section>
+                        </c-adp-query-block>
+                        </div>
+                        <aside class="studio-query__side">
+                            <c-adp-query-structure
+                                object-api-name={baseObject}
+                                query={recipe}
+                                child-queries={childLists}
+                            ></c-adp-query-structure>
+                        </aside>
+                    </div>
+                </template>
+
+                <template lwc:if={showChildren}>
+                    <c-adp-child-list-section
+                        parent-object={baseObject}
+                        child-queries={childLists}
+                        onchange={handleChildrenChange}
+                    ></c-adp-child-list-section>
+                </template>
+
+                <template lwc:if={showPreview}>
+                    <c-adp-soql-preview
+                        result={checkResult}
+                        error-message={checkError}
+                        is-checking={isChecking}
+                        record-count={recordCount}
+                        count-done={countDone}
+                        is-counting={isCounting}
+                        count-error={countError}
+                        oncount={handleCount}
+                    ></c-adp-soql-preview>
+                </template>
+
+                <template lwc:if={showHelp}>
+                    <c-adp-soql-studio-help></c-adp-soql-studio-help>
+                </template>
+            </div>
+
+            <template lwc:if={hasSaveError}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-top_small" role="alert">
+                    <h2>{saveError}</h2>
+                </div>
+            </template>
+        </div>
+
+        <div class="action-bar">
+            <span class={statusClass}>{statusText}</span>
+            <span class="action-bar__buttons">
+                <lightning-button label="Cancel" variant="neutral" onclick={handleCancel}></lightning-button>
+                <lightning-button
+                    label="Check"
+                    variant="neutral"
+                    class="slds-m-left_x-small"
+                    disabled={checkDisabled}
+                    onclick={handleCheck}
+                ></lightning-button>
+                <lightning-button
+                    label="Save dataset"
+                    variant="brand"
+                    class="slds-m-left_x-small"
+                    disabled={saveDisabled}
+                    onclick={handleSave}
+                ></lightning-button>
+            </span>
+        </div>
+    </div>
+</template>

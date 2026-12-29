@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- How many records this dataset found the last time it was previewed. This number can be out of date. --></help>
+    <label><!-- Last Preview Count --></label>
+    <name>Last_Preview_Count__c</name>
+</CustomFieldTranslation>

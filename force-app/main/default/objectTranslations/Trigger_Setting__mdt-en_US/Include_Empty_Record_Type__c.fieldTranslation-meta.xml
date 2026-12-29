@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomFieldTranslation xmlns="http://soap.sforce.com/2006/04/metadata">
+    <help><!-- Check this box to include records that have no Record Type assigned when filtering by Record Types --></help>
+    <label><!-- Include Empty Record Type --></label>
+    <name>Include_Empty_Record_Type__c</name>
+</CustomFieldTranslation>

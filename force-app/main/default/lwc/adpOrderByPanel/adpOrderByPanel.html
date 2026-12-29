@@ -1,0 +1,71 @@
+<template>
+    <template lwc:if={noObject}>
+        <p class="slds-text-color_weak">Choose an object first, then pick how the results should be sorted.</p>
+    </template>
+    <template lwc:else>
+        <div class="slds-m-bottom_small">
+            <div class="slds-col slds-grow">
+                <c-adp-field-picker
+                    object-api-name={objectApiName}
+                    label="Sort by"
+                    purpose="sort"
+                    multiple
+                    selected-paths={chosenPaths}
+                    onselectionchange={handleFieldsChosen}
+                ></c-adp-field-picker>
+            </div>
+        </div>
+
+        <template lwc:if={hasRows}>
+            <ol class="ob">
+                <template for:each={rows} for:item="row">
+                    <li key={row.key} class="ob__row">
+                        <span class="ob__pos" title="Sort order">{row.position}</span>
+                        <span class="ob__field" title={row.fieldPath}>{row.fieldPath}</span>
+                        <div class="ob__seg" role="group" aria-label="Sort order">
+                            <template for:each={row.directionChoices} for:item="choice">
+                                <button key={choice.value} type="button" class={choice.className} aria-pressed={choice.pressed} title={choice.title} data-index={row.index} data-value={choice.value} onclick={handleDirection}>{choice.label}</button>
+                            </template>
+                        </div>
+                        <div class="ob__seg" role="group" aria-label="Where empty values go">
+                            <template for:each={row.emptyChoices} for:item="choice">
+                                <button key={choice.value} type="button" class={choice.className} aria-pressed={choice.pressed} title={choice.title} data-index={row.index} data-value={choice.value} onclick={handleEmptyPlacement}>{choice.label}</button>
+                            </template>
+                        </div>
+                        <span class="ob__actions">
+                            <lightning-button-icon
+                                icon-name="utility:up"
+                                alternative-text="Sort earlier"
+                                title="Sort earlier"
+                                variant="bare"
+                                data-index={row.index}
+                                data-step="-1"
+                                onclick={handleMove}
+                            ></lightning-button-icon>
+                            <lightning-button-icon
+                                icon-name="utility:down"
+                                alternative-text="Sort later"
+                                title="Sort later"
+                                variant="bare"
+                                data-index={row.index}
+                                data-step="1"
+                                onclick={handleMove}
+                            ></lightning-button-icon>
+                            <lightning-button-icon
+                                icon-name="utility:delete"
+                                alternative-text="Remove this sort"
+                                title="Remove this sort"
+                                variant="bare"
+                                data-index={row.index}
+                                onclick={handleRemove}
+                            ></lightning-button-icon>
+                        </span>
+                    </li>
+                </template>
+            </ol>
+        </template>
+        <template lwc:else>
+            <p class="slds-text-color_weak">No sorting chosen. Results come back in whatever order Salesforce finds them.</p>
+        </template>
+    </template>
+</template>

@@ -1,0 +1,38 @@
+{
+    "xml.preferences.showSchemaDocumentationType": "none", 
+    "chat.agent.enabled": true,
+  "chat.mcp.discovery.enabled": {
+    "claude-desktop": false,
+    "copilot": false,
+    "windsurf": false,
+    "cursor-global": false,
+    "cursor-workspace": false
+  },
+  "chat.instructionsFilesLocations": {
+    ".github/instructions": true
+  },
+  "chat.promptFilesLocations": {
+    ".github/prompts": true
+  },
+  "chat.agentSkillsLocations": {
+    ".github/skills": true
+  },
+  "files.associations": {
+    "sdlc.config.json": "jsonc",
+    "*.flow-meta.xml": "xml",
+    "*.permissionset-meta.xml": "xml",
+    "*.permissionsetgroup-meta.xml": "xml",
+    "*.sharingRules-meta.xml": "xml",
+    "*.object-meta.xml": "xml",
+    "*.field-meta.xml": "xml",
+    "*.validationRule-meta.xml": "xml",
+    "*.cls": "apex",
+    "*.trigger": "apex"
+  },
+  "json.schemas": [
+    {
+      "fileMatch": ["sdlc.config.json", "config/presets/*.json"],
+      "url": "./sdlc.config.schema.json"
+    }
+  ]
+}

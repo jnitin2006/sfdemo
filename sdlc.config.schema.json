@@ -1,0 +1,154 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "https://example.local/salesforce-agentic-sdlc/sdlc.config.schema.json",
+  "title": "Salesforce Agentic SDLC Configuration",
+  "description": "Generic, reusable configuration for VS Code + GitHub Copilot Salesforce Agentic SDLC (greenfield and brownfield).",
+  "type": "object",
+  "required": ["version", "project", "salesforce", "git", "jira", "workflow", "security"],
+  "properties": {
+    "version": { "type": "string" },
+    "project": {
+      "type": "object",
+      "required": ["name", "mode"],
+      "properties": {
+        "name": { "type": "string" },
+        "mode": { "type": "string", "enum": ["brownfield", "greenfield"] },
+        "description": { "type": "string" }
+      }
+    },
+    "salesforce": {
+      "type": "object",
+      "required": ["apiVersion", "sourcePaths"],
+      "properties": {
+        "targetOrgAlias": { "type": "string" },
+        "devHubAlias": { "type": "string" },
+        "apiVersion": { "type": "string" },
+        "sourcePaths": { "type": "array", "items": { "type": "string" } },
+        "manifestPath": { "type": "string" },
+        "defaultOrgType": { "type": "string", "enum": ["sandbox", "scratch", "developer", "production"] },
+        "protectedOrgAliases": { "type": "array", "items": { "type": "string" } },
+        "testLevel": { "type": "string", "enum": ["NoTestRun", "RunSpecifiedTests", "RunLocalTests", "RunAllTestsInOrg"] },
+        "minimumCodeCoverage": { "type": "integer", "minimum": 0, "maximum": 100 },
+        "codeAnalyzer": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "engine": { "type": "string" },
+            "failOnSeverity": { "type": "integer", "minimum": 1, "maximum": 5 }
+          }
+        },
+        "reuseScan": {
+          "type": "object",
+          "properties": {
+            "enabled": { "type": "boolean" },
+            "includeOrgMetadataCheck": { "type": "boolean" },
+            "scanCategories": { "type": "array", "items": { "type": "string" } }
+          }
+        },
+        "namingConventions": { "type": "object" }
+      }
+    },
+    "git": {
+      "type": "object",
+      "required": ["baseBranch", "targetPrBranch", "featureBranchTemplate"],
+      "properties": {
+        "provider": { "type": "string", "enum": ["auto", "github", "gitlab", "bitbucket", "bitbucket-server", "azure-devops", "generic"] },
+        "ssoEnabled": { "type": "boolean", "description": "Set true when organization uses SSO/SAML (uses GCM browser SSO for git CLI + SSO-authorized PAT for PR APIs)." },
+        "apiUrl": { "type": "string", "description": "Optional API base URL override for GitHub Enterprise, self-hosted GitLab, Bitbucket Server, or Azure DevOps." },
+        "azureDevOpsOrg": { "type": "string" },
+        "azureDevOpsProject": { "type": "string" },
+        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
+        "remoteName": { "type": "string" },
+        "baseBranch": { "type": "string" },
+        "baseBranchTemplate": { "type": "string", "description": "Optional template for base branch (e.g., release/{fixVersion}). Falls back to baseBranch when empty or token missing." },
+        "targetPrBranch": { "type": "string", "description": "Fallback promotion/PR target branch when no rule or promotionBranchTemplate resolves." },
+        "promotionBranchTemplate": { "type": "string", "description": "Optional template for PR/promotion target branch (e.g., promotion/promotion-{projectKey}-{issueNumber}-{gitUser})." },
+        "autoCreatePromotionBranch": { "type": "boolean", "description": "If true, creates and pushes a missing promotion target branch from baseBranch before opening the PR." },
+        "promotionBranchRules": {
+          "type": "array",
+          "description": "Ordered conditional rules resolving PR/promotion target branch from Jira metadata.",
+          "items": {
+            "type": "object",
+            "required": ["targetTemplate"],
+            "properties": {
+              "name": { "type": "string" },
+              "when": {
+                "type": "object",
+                "properties": {
+                  "issueTypes": { "type": "array", "items": { "type": "string" } },
+                  "branchTypes": { "type": "array", "items": { "type": "string" } },
+                  "labels": { "type": "array", "items": { "type": "string" } },
+                  "requiresField": { "type": "string" }
+                }
+              },
+              "targetTemplate": { "type": "string" }
+            }
+          }
+        },
+        "branchTypeMap": {
+          "type": "object",
+          "description": "Maps Jira issueType values to {branchType} prefixes (e.g., Story->feature, Bug->bugfix, Hotfix->hotfix).",
+          "additionalProperties": { "type": "string" }
+        },
+        "lowercaseBranchNames": { "type": "boolean" },
+        "slugMaxLength": { "type": "integer", "minimum": 10, "maximum": 120 },
+        "protectedBranches": { "type": "array", "items": { "type": "string" }, "description": "Branches that can never be committed/pushed to directly. These are ADDED to a built-in baseline (master, main, production, prod, release); the baseline cannot be removed." },
+        "featureBranchTemplate": { "type": "string", "description": "Template supporting {branchType}, {jiraId}, {jiraIdLower}, {projectKey}, {projectKeyLower}, {issueNumber}, {slug}, {issueType}, {fixVersion}, {release}, {env}, {date}, {year}, {month}, {user}, {gitUser}." },
+        "commitMessageTemplate": { "type": "string" },
+        "prTitleTemplate": { "type": "string" },
+        "allowForcePush": { "type": "boolean", "description": "Informational policy flag; the git tools never force-push. validate_config.py warns if set to true." },
+        "autoStageAll": { "type": "boolean", "description": "Agent-level policy: keep false. git_stage_and_commit always requires an explicit file list." },
+        "blockedStagePatterns": { "type": "array", "items": { "type": "string" }, "description": "File patterns that can never be staged. These are ADDED to a built-in baseline (.env, *.pem, *.key, *.jks, *.p12, id_rsa*, secrets*.json, ...); the baseline cannot be removed." }
+      }
+    },
+    "jira": {
+      "type": "object",
+      "properties": {
+        "deploymentType": { "type": "string", "enum": ["cloud", "server", "datacenter"] },
+        "ssoEnabled": { "type": "boolean", "description": "Set true when organization uses SSO/SAML (enables clear SSO diagnostics on 401/403/HTML redirects)." },
+        "baseUrl": { "type": "string" },
+        "authType": { "type": "string", "enum": ["auto", "basic", "bearer"] },
+        "projectKey": { "type": "string" },
+        "apiVersion": { "type": "string", "enum": ["auto", "2", "3"] },
+        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
+        "allowHttp": { "type": "boolean" },
+        "acceptanceCriteriaFields": { "type": "array", "items": { "type": "string" } },
+        "commentPrefixes": { "type": "object" },
+        "transitions": { "type": "object" },
+        "autoTransitionOnStart": { "type": "boolean" },
+        "autoTransitionOnPr": { "type": "boolean" },
+        "autoCommentChangeLog": { "type": "boolean" },
+        "allowedProjectKeys": { "type": "array", "items": { "type": "string" }, "description": "Jira projects the tools may read/write. Empty = fall back to projectKey; if both are empty, any project is allowed." },
+        "updatableFields": { "type": "array", "items": { "type": "string" }, "default": ["summary", "description", "labels"], "description": "Fields jira_update_issue may change." }
+      }
+    },
+    "workflow": {
+      "type": "object",
+      "properties": {
+        "requireNoOpenQuestionsBeforeBranching": { "type": "boolean" },
+        "requirePullConfirmation": { "type": "boolean" },
+        "requirePlanApprovalBeforeCoding": { "type": "boolean" },
+        "requireChangesApprovalBeforePr": { "type": "boolean" },
+        "preferReuseBeforeNew": { "type": "boolean" },
+        "stateFilePath": { "type": "string" },
+        "enforceSecurityGate": { "type": "boolean", "description": "Agent-level rule: run the security audit before asking for Changes OK." },
+        "enforceGatesInTools": { "type": "boolean", "default": true, "description": "When true, the git MCP tools refuse to branch/commit/push/open a PR until the matching approvedGates are recorded in the state file for the current branch." },
+        "auditLogPath": { "type": "string", "default": ".sdlc/logs/audit.jsonl", "description": "Append-only JSONL audit log of every MCP tool call (must stay inside the project root; override location with SDLC_AUDIT_LOG)." }
+      }
+    },
+    "security": {
+      "type": "object",
+      "properties": {
+        "requireWithSharing": { "type": "boolean" },
+        "requireCrudFlsEnforcement": { "type": "boolean" },
+        "preferUserMode": { "type": "boolean" },
+        "blockProfileEditsByDefault": { "type": "boolean" },
+        "preferPermissionSets": { "type": "boolean" },
+        "blockHardcodedSecrets": { "type": "boolean" },
+        "blockHardcodedIds": { "type": "boolean" },
+        "allowWithoutSharingOnlyWithJustification": { "type": "boolean" },
+        "requireRunAsPermissionTests": { "type": "boolean" }
+      }
+    }
+  }
+}

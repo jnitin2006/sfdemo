@@ -1,0 +1,15 @@
+<template>
+    <lightning-combobox
+        name="childList"
+        label={label}
+        placeholder="Choose a child list"
+        options={visibleOptions}
+        value={value}
+        disabled={isDisabled}
+        field-level-help="Related records listed under each main record, such as the Contacts of an Account."
+        onchange={handleChange}
+    ></lightning-combobox>
+    <template lwc:if={errorMessage}>
+        <p class="slds-text-color_error slds-m-top_x-small" role="alert">{errorMessage}</p>
+    </template>
+</template>

@@ -1,0 +1,89 @@
+<template>
+    <lightning-card title="Query summary" icon-name="standard:dataset">
+        <div slot="actions">
+            <lightning-button
+                label="Edit in SOQL Studio"
+                variant="brand"
+                disabled={editDisabled}
+                title={editHint}
+                onclick={handleEdit}
+            ></lightning-button>
+            <lightning-button
+                label="Switch on"
+                variant="neutral"
+                class="slds-m-left_x-small"
+                disabled={switchOnDisabled}
+                onclick={handleSwitchOn}
+            ></lightning-button>
+            <lightning-button
+                label="Switch off"
+                variant="neutral"
+                class="slds-m-left_x-small"
+                disabled={switchOffDisabled}
+                onclick={handleSwitchOff}
+            ></lightning-button>
+        </div>
+
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={loadError}>
+                <p class="slds-text-color_error" role="alert">{loadError}</p>
+            </template>
+
+            <template lwc:if={isLoaded}>
+                <div class="slds-grid slds-wrap slds-m-bottom_small">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <p class="slds-text-title">Status</p>
+                        <span class={statusClass}>{statusLabel}</span>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <p class="slds-text-title">Searches</p>
+                        <p>{objectName}</p>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-3">
+                        <p class="slds-text-title">Records at last count</p>
+                        <p>
+                            {previewCount}
+                            <lightning-button
+                                label="Count records"
+                                variant="base"
+                                class="slds-m-left_small"
+                                disabled={countDisabled}
+                                onclick={handleCount}
+                            ></lightning-button>
+                        </p>
+                        <template lwc:if={countMessage}>
+                            <p class="slds-text-color_weak">{countMessage}</p>
+                        </template>
+                    </div>
+                </div>
+
+                <template lwc:if={hasQuery}>
+                    <p class="slds-text-title">The query SOQL Studio built</p>
+                    <pre class="slds-box slds-theme_shade slds-text-font_monospace slds-scrollable_x">{generatedSoql}</pre>
+                    <p class="slds-text-color_weak slds-m-top_x-small">
+                        Last checked on
+                        <lightning-formatted-date-time
+                            value={validatedOn}
+                            year="numeric"
+                            month="short"
+                            day="2-digit"
+                            hour="2-digit"
+                            minute="2-digit"
+                        ></lightning-formatted-date-time>
+                    </p>
+                </template>
+                <template lwc:else>
+                    <p class="slds-text-color_weak">This dataset has no query yet. Open it in SOQL Studio to build one.</p>
+                </template>
+
+                <template lwc:if={editHint}>
+                    <p class="slds-text-color_weak slds-m-top_x-small">{editHint}</p>
+                </template>
+            </template>
+
+            <template lwc:if={actionError}>
+                <p class="slds-text-color_error slds-m-top_small" role="alert">{actionError}</p>
+            </template>
+        </div>
+    </lightning-card>
+</template>

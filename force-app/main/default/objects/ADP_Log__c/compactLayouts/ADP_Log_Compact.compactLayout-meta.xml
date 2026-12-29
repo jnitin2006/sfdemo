@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ADP_Log_Compact</fullName>
+    <fields>Name</fields>
+    <fields>Level__c</fields>
+    <fields>Component__c</fields>
+    <fields>Logged_On__c</fields>
+    <label>ADP Log Compact</label>
+</CompactLayout>

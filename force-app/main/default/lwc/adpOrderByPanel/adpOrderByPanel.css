@@ -1,0 +1,88 @@
+/* Each sort rule is one tidy line: position, field, order, where empty values go, and move / remove icons. */
+.ob {
+    display: flex;
+    flex-direction: column;
+    gap: 0.375rem;
+}
+
+.ob__row {
+    display: grid;
+    grid-template-columns: 1.5rem minmax(0, 1fr) auto auto auto;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem;
+    border: 1px solid #dfe3e8;
+    border-radius: 0.5rem;
+    background: #ffffff;
+}
+
+.ob__pos {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: #e4f0fb;
+    color: #0b4a8f;
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ob__field {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    text-align: left;
+}
+
+.ob__actions {
+    display: inline-flex;
+    gap: 0.25rem;
+}
+
+/* Small switches replace dropdowns: a dropdown opened inside a scrolling card gets cut off. */
+.ob__seg {
+    display: inline-flex;
+    border: 1px solid #c9ced6;
+    border-radius: 0.25rem;
+    overflow: hidden;
+}
+
+.ob__seg-btn {
+    font: inherit;
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+    padding: 0 0.5rem;
+    border: 0;
+    background: #ffffff;
+    color: #0b4a8f;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+.ob__seg-btn + .ob__seg-btn {
+    border-left: 1px solid #c9ced6;
+}
+
+.ob__seg-btn_on {
+    background: #0b5cab;
+    color: #ffffff;
+}
+
+.ob__seg-btn:hover:not(.ob__seg-btn_on) {
+    background: #f0f5fb;
+}
+
+/* On small screens the switches wrap under the field name. */
+@media (max-width: 40rem) {
+    .ob__row {
+        grid-template-columns: 1.5rem minmax(0, 1fr) auto;
+    }
+
+    .ob__seg {
+        grid-column: 2 / -1;
+        justify-self: start;
+    }
+}

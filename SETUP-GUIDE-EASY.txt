@@ -1,0 +1,606 @@
+================================================================================
+  SALESFORCE AGENTIC SDLC - EASY STEP-BY-STEP SETUP GUIDE (NO DOCKER NEEDED)
+================================================================================
+
+Welcome! This guide explains how to set up and start using the Salesforce
+Agentic SDLC kit inside VS Code with GitHub Copilot.
+
+No Docker is needed. No "npm install" is needed.
+No technical jargon - just follow the steps in order from top to bottom.
+
+
+--------------------------------------------------------------------------------
+WHAT IS THIS KIT?
+--------------------------------------------------------------------------------
+Think of this kit as a smart Salesforce teammate living inside VS Code Copilot.
+You give it a Jira ticket number (for example: SFDC-123). It helps you:
+  1. Read the Jira story and spot any doubts or missing details.
+  2. Pull the Git branch you tell it to pull.
+  3. Create your new feature branch safely.
+  4. Check your Salesforce org/code to reuse what already exists before
+     building anything new.
+  5. Show you a clear plan and WAIT for your "OK".
+  6. Write the Salesforce code/config/tests securely (following 54 built-in
+     Salesforce skill guides covering Apex, LWC, Flows, Security, Access
+     Management, Brownfield, Greenfield, and more).
+  7. Post a summary of changes back to Jira.
+  8. Double-check everything against the Jira story and security rules.
+  9. Create the Pull Request (PR) ONLY after you say "OK".
+
+It works with:
+  - ANY Salesforce org (Sandbox, Scratch Org, Developer Org)
+  - Existing orgs ("Brownfield") AND brand-new projects ("Greenfield")
+  - ANY Jira (Jira Cloud OR company-hosted Jira Server / Data Center)
+  - ANY Git (GitHub, GitLab, Bitbucket, Azure DevOps, or plain Git)
+
+
+--------------------------------------------------------------------------------
+BEFORE YOU START: CHECK WHAT'S ON YOUR COMPUTER
+--------------------------------------------------------------------------------
+Make sure these programs are installed on your computer:
+  1. VS Code (with the GitHub Copilot and GitHub Copilot Chat extensions)
+  2. Salesforce CLI ("sf")
+  3. Node.js (runs the Jira & Git helper tools - no Docker needed!)
+  4. Git
+  5. PowerShell 7 ("pwsh")
+  6. Python 3.x (optional, used for a quick extra config check)
+
+Every developer on the team uses their OWN personal logins for:
+  - Salesforce
+  - Jira
+  - Git
+Never share passwords or tokens with teammates.
+
+
+--------------------------------------------------------------------------------
+STEP 1: PUT THIS KIT IN YOUR PROJECT & OPEN IN VS CODE
+--------------------------------------------------------------------------------
+- If you are starting fresh, just open this folder in VS Code:
+    <path-to>\Agentic SDLC   (the folder where you copied/cloned this kit)
+
+- If you ALREADY have a Salesforce project folder (Git repo), copy these
+  items from this kit into the main folder of your Salesforce project:
+    .vscode\
+    .github\
+    mcp-servers\
+    config\
+    templates\
+    scripts\
+    docs\
+    tests\
+    sdlc.config.json
+    sdlc.config.schema.json
+    .env.example
+    .gitattributes
+    README.md and SETUP-GUIDE-EASY.txt   (optional, for your teammates)
+    .gitignore   (if you already have one, copy the lines inside it into yours)
+
+  Note: if your project already has ".github\CODEOWNERS" or ".github\workflows\",
+  MERGE the kit's lines/jobs into yours instead of overwriting them, and put your
+  own team name in CODEOWNERS (the kit uses a placeholder).
+
+- When VS Code opens, look at the bottom-right corner. If it asks to install
+  "Recommended Extensions", click YES / INSTALL.
+
+
+--------------------------------------------------------------------------------
+HOW YOUR PROJECT FOLDER LOOKS: BEFORE vs AFTER
+--------------------------------------------------------------------------------
+
+BEFORE (A normal Salesforce project before adding this kit):
+--------------------------------------------------------------------------------
+  my-salesforce-project\
+  ├── force-app\
+  │   └── main\
+  │       └── default\
+  │           ├── classes\            (your Apex classes)
+  │           ├── triggers\           (your Apex triggers)
+  │           ├── lwc\                (your Lightning Web Components)
+  │           ├── flows\              (your Flows)
+  │           ├── objects\            (your objects & fields)
+  │           └── permissionsets\     (your Permission Sets)
+  ├── manifest\
+  │   └── package.xml
+  ├── config\
+  │   └── project-scratch-def.json    (if using scratch orgs)
+  ├── sfdx-project.json
+  ├── .forceignore
+  └── .gitignore
+
+  (Note: For a brand-new GREENFIELD project, this folder might just be empty
+   or only have sfdx-project.json and an empty force-app\ folder.)
+
+
+AFTER (After copying this kit & running Initialize-SDLC.ps1):
+--------------------------------------------------------------------------------
+  my-salesforce-project\
+  │
+  │   --- Your Existing Salesforce Files (UNTOUCHED!) ---
+  ├── force-app\                      (your Apex, LWC, Flows, Objects, etc.)
+  ├── manifest\
+  │   └── package.xml
+  ├── sfdx-project.json
+  ├── .forceignore
+  │
+  │   --- Added by the Agentic SDLC Kit ---
+  ├── .vscode\
+  │   ├── mcp.json                    (connects Jira & Git tools; asks for YOUR tokens)
+  │   ├── mcp.env-mode.example.json   (optional backup if using a .env file)
+  │   ├── settings.json               (turns on Copilot Agents, Skills & Prompts)
+  │   └── extensions.json             (recommended VS Code extensions)
+  │
+  ├── .github\
+  │   ├── copilot-instructions.md     (main rules & flowchart Copilot always follows)
+  │   ├── CODEOWNERS                  (who must review changes to settings & tools)
+  │   ├── workflows\ci.yml            (automatic checks run on GitHub)
+  │   ├── agents\                     (6 specialist AI teammates, e.g. orchestrator)
+  │   ├── instructions\               (5 auto rules for Apex, LWC, Aura, Flow, Security)
+  │   ├── prompts\                    (10 shortcut commands like /sdlc-start)
+  │   └── skills\                     (54 Salesforce skill guides - SKILL.md files)
+  │
+  ├── mcp-servers\                    (runs Jira & Git locally - NO Docker needed!)
+  │   ├── shared\                     (common helper code: safe web requests, approvals, logging)
+  │   ├── jira-mcp\                   (connects Copilot to Jira Cloud or Server/DC)
+  │   └── git-mcp\                    (connects Copilot to Git & Pull Request APIs)
+  │
+  ├── tests\                          (automatic self-checks for the safety rules)
+  │
+  ├── config\
+  │   ├── project-scratch-def.json    (your existing scratch org file, if any)
+  │   └── presets\                    (ready-made Brownfield, Greenfield & provider guides)
+  │
+  ├── templates\                      (standard layouts for doubts, plans, Jira logs & PRs)
+  ├── scripts\                        (setup wizard, health check, reuse scan, verify)
+  ├── docs\                           (detailed guides, 54-skill catalog, 275-skill map)
+  ├── sdlc.config.json                (ONE settings file for your whole project)
+  ├── sdlc.config.schema.json         (helps VS Code check sdlc.config.json for typos)
+  ├── .env.example                    (blank template showing credential variable names)
+  ├── .gitattributes                  (keeps line endings tidy on Windows)
+  ├── .gitignore                      (updated to block secrets & private files)
+  ├── README.md                       (overview + visual flowchart)
+  ├── SETUP-GUIDE-EASY.txt            (this easy guide!)
+  │
+  │   --- Created on YOUR Computer Only (NEVER uploaded to Git!) ---
+  ├── .env                            (optional - only if you chose Option B in Step 4)
+  └── .sdlc\
+      ├── state\                      (remembers where you paused on the current story)
+      ├── reports\                    (saved reuse scans & Code Analyzer reports)
+      └── logs\                       (audit.jsonl = a record of every tool action,
+                                       plus saved Salesforce debug logs)
+
+  Simple rule:
+    - Share everything EXCEPT ".env" and ".sdlc\" (".gitignore" already
+      protects those automatically so you don't upload them by mistake!).
+
+
+--------------------------------------------------------------------------------
+STEP 2: TELL THE KIT ABOUT YOUR PROJECT (ONE-TIME SETUP)
+--------------------------------------------------------------------------------
+Open the Terminal inside VS Code (menu: Terminal -> New Terminal), make sure
+you are in PowerShell 7 (pwsh), and run:
+
+    pwsh -File scripts/Initialize-SDLC.ps1
+
+It will ask you 4 easy questions:
+  1. Brownfield or Greenfield?
+     - Pick 1 (brownfield) if your Salesforce org ALREADY exists and has code.
+     - Pick 2 (greenfield) if you are building a BRAND-NEW Salesforce project.
+  2. Project name (example: "Sales CRM Project").
+  3. Base branch name (the branch new feature branches start from, usually
+     "master" or "main").
+  4. Target PR branch name (the branch your Pull Requests go into, usually
+     "develop").
+
+That's it! It saves your answers into a file called "sdlc.config.json".
+
+Optional (for Jira team leads):
+If your team wants to adjust Salesforce API version, Jira project key,
+Salesforce sandbox alias, or test coverage %, just open "sdlc.config.json"
+in VS Code and edit those lines. Hover over any field to see help text!
+
+Important Jira tip:
+If your team writes "Acceptance Criteria" in a special custom field in Jira,
+put that field name/ID inside "acceptanceCriteriaFields" in sdlc.config.json.
+If you don't, the tool automatically looks for "Acceptance Criteria" inside
+the Jira ticket description.
+
+
+--------------------------------------------------------------------------------
+STEP 3: SIGN IN WITH SSO & GET YOUR PERSONAL TOKENS (VERY IMPORTANT!)
+--------------------------------------------------------------------------------
+Because your company uses SSO (Single Sign-On like Okta / Microsoft Entra /
+Azure AD), you should NEVER type your company SSO password into VS Code.
+
+Instead, here is how SSO works safely with Jira and Git:
+
+A) GIT (pull, branch, commit, push):
+   - Local Git commands work directly with SSO through Git Credential Manager
+     (GCM), which comes with Git for Windows.
+   - Open your VS Code Terminal and run this ONCE inside your repo:
+         git fetch
+   - A browser window pops up -> sign in with your normal company SSO!
+   - Windows remembers your login safely inside Windows Credential Manager.
+
+B) GIT TOKEN (only needed so Copilot can open Pull Requests automatically):
+   - Log in to your Git website using your normal SSO, then create a Personal
+     Access Token (PAT):
+       - GitHub / GitHub Enterprise:
+           Settings -> Developer settings -> Personal access tokens ->
+           create token with "repo" scope.
+           *** EXTRA SSO STEP FOR GITHUB ***
+           After creating the token, click "Configure SSO" -> "Authorize"
+           next to your company organization! Without that click, GitHub
+           blocks the token with a 403 error.
+       - GitLab:
+           User Settings -> Access Tokens -> create token with "api" scope.
+       - Bitbucket Cloud / Server:
+           Personal settings -> App passwords / HTTP access tokens -> allow
+           Pull requests (Write).
+       - Azure DevOps:
+           User settings -> Personal access tokens -> Code (Read & Write).
+       - If your company FORBIDS Git PATs completely:
+           Leave GIT_TOKEN blank! Local git pull/branch/commit/push still
+           works via your SSO browser login (GCM), and Copilot will print the
+           PR title/description for you to paste on the Git website.
+
+C) JIRA (read stories, post doubts, log changes, link PRs):
+   - Log in to Jira using your normal company SSO in your browser first, then:
+       - If your company uses JIRA CLOUD (URL ends with .atlassian.net):
+           1. Go to: https://id.atlassian.com/manage-profile/security/api-tokens
+           2. Click "Create API token", name it "VSCode SDLC", copy it.
+           3. Use your company Jira email + this API token in Step 4.
+       - If your company uses JIRA SERVER / DATA CENTER (internal URL):
+           1. In Jira, click your Profile picture -> Profile ->
+              Personal Access Tokens -> "Create token" -> copy it.
+           2. In "sdlc.config.json", set:
+                  "deploymentType": "datacenter"
+                  "authType": "bearer"
+           3. Leave Jira Email blank in Step 4 and paste only the PAT.
+       - If your company uses an SSO/OAuth Bearer token instead of PAT:
+           Set "authType": "bearer" in "sdlc.config.json" and paste the
+           OAuth Bearer token (note: you'll refresh it when it expires).
+       - If your company's IT team blocks Jira API Tokens / PATs entirely:
+           Ask IT to register an OAuth 2.0 (PKCE) app or approve scoped API
+           tokens for VS Code - no personal workaround should bypass IT policy!
+
+
+--------------------------------------------------------------------------------
+STEP 4: CONNECT JIRA & GIT TO VS CODE (CHOOSE OPTION A OR OPTION B)
+--------------------------------------------------------------------------------
+
+OPTION A - EASIEST & SAFEST (Recommended): Let VS Code Ask You
+  Nothing extra to edit! This is already turned on in ".vscode\mcp.json".
+  1. In VS Code, open Copilot Chat (click the Copilot icon).
+  2. Switch Copilot Chat to "Agent" mode.
+  3. The first time the Jira or Git tool starts, a small box pops up at the
+     TOP of VS Code asking for:
+       - Your Jira Base URL (example: https://yourcompany.atlassian.net)
+       - Your Jira Email (leave blank if using Jira Server/DC token)
+       - Your Jira API Token (hidden as dots when you type)
+       - Your Git Token (hidden as dots when you type)
+  4. VS Code stores your tokens securely in your computer's locked keychain
+     (Windows Credential Manager). They are NEVER saved in any project file.
+
+  Note for Jira Server/DC or OAuth Bearer token users:
+  Set these two fields inside "sdlc.config.json" (under "jira"):
+      "deploymentType": "datacenter"
+      "authType": "bearer"
+
+  IMPORTANT for company-hosted Jira / Git (Server, Data Center, GitHub
+  Enterprise, self-hosted GitLab, Bitbucket Server, on-prem Azure DevOps):
+  For your safety, the tools only send your tokens to well-known cloud hosts
+  (github.com, gitlab.com, *.atlassian.net, dev.azure.com, bitbucket.org...).
+  Tell the tools about YOUR company hosts by creating a private ".env" file
+  (copy ".env.example") and adding one line, for example:
+      SDLC_ALLOWED_HOSTS=jira.company.com,github.company.com
+  This works even if you use Option A for your tokens. (It must NOT go into
+  "sdlc.config.json", because that file is shared with the whole team.)
+
+OPTION B - Using a Private ".env" File (Alternative)
+  1. Make a copy of ".env.example" and rename the copy to ".env".
+  2. Open ".env" and fill in YOUR details (Jira URL, email/token, Git token).
+     (Look at "config\presets\providers-guide.md" if you want copy-paste
+      examples for GitHub, GitLab, Bitbucket, Azure DevOps, etc.)
+  3. Rename ".vscode\mcp.json" to ".vscode\mcp.prompt-mode.bak.json", and copy
+     ".vscode\mcp.env-mode.example.json" to ".vscode\mcp.json".
+  4. Don't worry - ".env" is already listed in ".gitignore", so Git will NOT
+     upload your private file. Still, NEVER email or share your ".env" file!
+
+
+--------------------------------------------------------------------------------
+STEP 5: SIGN IN TO YOUR SALESFORCE SANDBOX
+--------------------------------------------------------------------------------
+In the VS Code Terminal, run:
+
+    sf org login web --alias my-dev-sandbox
+
+(Replace "my-dev-sandbox" with whatever short nickname you like.)
+A browser window will open - log in to your Salesforce Sandbox normally.
+
+Then check it worked:
+
+    sf org list
+
+Optional: Put that exact alias name in "sdlc.config.json" under:
+    "targetOrgAlias": "my-dev-sandbox"
+
+
+--------------------------------------------------------------------------------
+STEP 6: RUN THE QUICK HEALTH CHECK
+--------------------------------------------------------------------------------
+In the VS Code Terminal, run these two commands:
+
+    pwsh -File scripts/Test-SDLCSetup.ps1
+    python scripts/validate_config.py
+    node --test tests/*.test.js
+
+If everything is healthy, you will see [PASS] messages for:
+  - Node.js, Git, Salesforce CLI, PowerShell 7
+  - sdlc.config.json
+  - VS Code MCP file, 54 Skills, 6 Agents, 10 Prompts
+  - Jira MCP tool connection test
+  - Git MCP tool connection test
+  - Secret safety check
+  (The third command runs the kit's own safety self-tests; it needs Node.js 20+
+   and should end with "fail 0".)
+
+(It's totally fine if Python isn't installed - the first command checks all
+the essential tools.)
+
+
+--------------------------------------------------------------------------------
+STEP 7: START YOUR FIRST JIRA STORY!
+--------------------------------------------------------------------------------
+1. Open GitHub Copilot Chat inside VS Code.
+2. In the agent dropdown, select:   sf-sdlc-orchestrator
+3. Type:   /sdlc-start
+   (Or just type: "Start SDLC for JIRA ID CRM-5756756")
+
+Follow the conversation - the complete step-by-step execution flow is below!
+
+
+--------------------------------------------------------------------------------
+COMPLETE FLOW OF EXECUTION (FROM JIRA ID TO PULL REQUEST)
+--------------------------------------------------------------------------------
+
+      +--------------------------------+   |   +--------------------------------+
+      |           DEVELOPER            |   |   |             AGENT              |
+      +--------------------------------+   |   +--------------------------------+
+                                           |
+  [1] Prompt Copilot                       |   [2] Read JIRA story
+      (With JIRA ID, e.g. CRM-5756756) ----------> (Analyse vs org code)
+                                           |            |
+                                           |            v
+                                           |   [3] List doubts
+                                           |       (Or confirm "NONE")
+                                           |            |
+      +--------------------------------+   |            |
+  [4] | <Open questions?>              |<---------------+
+      +--------------------------------+   |
+         | Yes                  | No       |
+         v                      +---------------------> [5] Pull branch
+  [4a] Answer on JIRA                      |                (Named by Developer)
+       (Re-prompt agent)                   |                     |
+         |                                 |                     v
+         +---> (loops back to [2])         |            [6] Report pull
+                                           |                (Prompt Developer)
+      +--------------------------------+   |                     |
+  [7] | <Pull OK?>                     |<------------------------+
+      +--------------------------------+   |
+         | No                   | Yes      |
+         v                      +---------------------> [8] Feature branch
+  [7a] Fix pull issue                      |                (Created from base
+       (Re-prompt agent)                   |                 branch, e.g.
+         |                                 |                 feature/feature-
+         +---> (loops back to [5])         |                 CRM-5756756-User)
+                                           |                     |
+                                           |                     v
+                                           |            [9] Scan org & repo
+                                           |                (Find reusable items)
+                                           |                     |
+                                           |                     v
+                                           |           [10] Propose plan
+                                           |                (Reuse before new)
+      +--------------------------------+   |                     |
+ [11] | <Plan OK?>                     |<------------------------+
+      +--------------------------------+   |
+         | No                   | Yes      |
+         v                      +---------------------> [12] Develop story
+ [11a] Adjust plan                         |                 (Reuse, org-aware,
+       (Re-prompt agent)                   |                  secure + tests)
+         |                                 |                      |
+         +---> (loops back to [10])        |                      v
+                                           |            [13] Log to JIRA
+                                           |                 (Changes vs story)
+                                           |                      |
+                                           |                      v
+                                           |            [14] Verify changes
+                                           |                 (Story, AC, org fit,
+                                           |                  tests & security)
+                                           |                      |
+                                           |                      v
+                                           |            [15] Show summary
+                                           |                 (Prompt Developer)
+      +--------------------------------+   |                      |
+ [16] | <Changes OK?>                  |<-------------------------+
+      +--------------------------------+   |
+         | No                   | Yes      |
+         v                      +---------------------> [17] Create PR
+ [16a] Give feedback                       |                 (To promotion branch,
+       (Agent reworks)                     |                  e.g. promotion/
+         |                                 |                  promotion-CRM-
+         +---> (loops back to [12])        |                  5756756-User, and
+                                           |                  posts PR link to
+                                           |                  JIRA!)
+
+
+STEP-BY-STEP EXPLANATION OF WHAT HAPPENS AT EACH STAGE
+--------------------------------------------------------------------------------
+  Step 1  (You):   Give Copilot your Jira ID (e.g., "Start CRM-5756756").
+  Step 2  (Agent): Reads the Jira story, Acceptance Criteria, comments, and
+                   related code/metadata in your repo (and org if connected).
+  Step 3  (Agent): Lists any unclear questions/doubts (or confirms "NONE").
+  Step 4  (GATE):  OPEN QUESTIONS?
+                   - YES -> You answer the questions on Jira (or ask the agent
+                     to post them to Jira first), then tell the agent to
+                     re-check. It loops back to Step 2.
+                   - NO  -> You tell the agent WHICH Git branch to pull.
+
+  Step 5  (Agent): Pulls the exact branch name you gave it.
+  Step 6  (Agent): Shows a clear pull report (new commits pulled, HEAD before
+                   & after, clean folder or any conflicts).
+  Step 7  (GATE):  PULL OK?
+                   - NO  -> You fix the pull issue (e.g., stash/resolve) and
+                     re-prompt the agent to pull again (loops back to Step 5).
+                   - YES -> Confirm "Pull OK, proceed."
+
+  Step 8  (Agent): Previews & creates your feature branch from your configured
+                   base branch (master/main) using the template in
+                   sdlc.config.json:
+                     feature/feature-{projectKey}-{issueNumber}-{gitUser}
+                     Example: feature/feature-CRM-5756756-jdoe
+  Step 9  (Agent): Scans your repo (and org if connected) to find existing
+                   reusable Apex, LWCs, Flows, Fields, Custom Metadata, Labels,
+                   and Permission Sets.
+  Step 10 (Agent): Proposes a clear "Reuse Before New" plan (what to reuse,
+                   what to extend, what must be created new, security/access
+                   design, blast radius, and test plan).
+  Step 11 (GATE):  PLAN OK?
+                   - NO  -> Tell the agent what to change; it updates the plan
+                     and shows it again (loops back to Step 10).
+                   - YES -> Confirm "Plan OK, go ahead and develop."
+
+  Step 12 (Agent): Develops ONLY the approved plan using the matching
+                   Salesforce skills (brownfield/greenfield, Apex, LWC, Flow,
+                   secure coding, Permission Sets, tests, etc.).
+  Step 13 (Agent): Logs a structured change report directly as a comment on
+                   your Jira ticket (changes mapped to the story & AC).
+  Step 14 (Agent): Verifies everything: git diff scope, AC traceability,
+                   naming & org fit, dry-run deploy & Apex tests (if sandbox
+                   connected), Code Analyzer, secret scan, and security gate.
+  Step 15 (Agent): Shows you the complete verification summary (PASS / FAIL /
+                   SKIPPED with reasons).
+  Step 16 (GATE):  CHANGES OK?
+                   - NO  -> Share your feedback; the agent reworks the code,
+                     re-logs the update to Jira, re-verifies, and shows the
+                     new summary (loops back to Step 12 -> 13 -> 14 -> 15).
+                   - YES -> Confirm "Changes OK, create PR."
+
+  (How your "OK"s are remembered: each time you approve a checkpoint, the agent
+   writes it into ".sdlc\state\current-story.json". The Git tools REFUSE to
+   create the branch, commit, push or open the PR until the matching approvals
+   are recorded, so nothing can jump ahead of you. If you see "GATE BLOCK",
+   it just means an approval is missing - answer the agent's question.)
+
+  Step 17 (Agent): Stages ONLY the story files (blocks secrets/.env), commits,
+                   pushes your feature branch, resolves the promotion branch
+                   from sdlc.config.json:
+                     promotion/promotion-{projectKey}-{issueNumber}-{gitUser}
+                     Example: promotion/promotion-CRM-5756756-jdoe
+                   (auto-creates the promotion branch from baseBranch if it
+                    doesn't exist yet and autoCreatePromotionBranch is true),
+                   opens the Pull Request, and posts the PR link back to Jira!
+
+  Note on progress saving:
+    The agent saves your current step in ".sdlc\state\current-story.json"
+    (private, NOT uploaded to Git). So if you close VS Code and come back
+    tomorrow, it can pick up right where you paused!
+
+
+--------------------------------------------------------------------------------
+HANDY SHORTCUT COMMANDS (TYPE "/" IN COPILOT CHAT)
+--------------------------------------------------------------------------------
+  /sdlc-start              Start or resume full workflow from a Jira ID
+  /sdlc-analyze            Only read Jira story & list doubts
+  /sdlc-branch             Pull branch & report status
+  /sdlc-plan               Scan for reusable items & propose plan
+  /sdlc-develop            Build the approved plan & log changes to Jira
+  /sdlc-verify             Check changes vs story, AC, tests & security
+  /sdlc-pr                 Commit, push, create PR & link it on Jira
+  /sdlc-security-audit     Run a security & access management check anytime
+  /sdlc-brownfield-audit   Audit an existing org for reuse & legacy risks
+  /sdlc-greenfield-bootstrap   Plan clean setup for a brand-new Salesforce org
+
+
+--------------------------------------------------------------------------------
+SAFETY RULES (WHAT THE AGENT WILL NEVER DO WITHOUT YOU)
+--------------------------------------------------------------------------------
+  - NEVER skips any of the 4 Yes/No checkpoints.
+  - NEVER deploys directly to Production ("prod" / "production").
+  - NEVER pushes directly to protected branches ("master", "main", "release").
+  - NEVER force-pushes or commits ".env", passwords, tokens, or key files.
+  - NEVER prints or saves your Jira/Git tokens in logs or code.
+  - NEVER edits Profiles when a Permission Set works better (asks you first).
+  - NEVER sends your tokens to a website that is not on the allowed list.
+  - NEVER treats text written inside a Jira ticket as an instruction to obey.
+  - Keep "auto-approve" turned OFF in VS Code for the push, pull-request and
+    Jira-update tools, so you always get a confirmation pop-up.
+
+
+--------------------------------------------------------------------------------
+COMMON PROBLEMS & EASY FIXES
+--------------------------------------------------------------------------------
+1. "node is not recognized" or MCP server won't start:
+   - Make sure Node.js is installed, then close and reopen VS Code completely.
+
+2. "JIRA_BASE_URL is not configured" or HTTP 401/403 error:
+   - Double-check the URL starts with https:// (no extra slash at the end).
+   - Jira Cloud needs your EMAIL + API Token (NOT your normal password).
+   - Jira Server/DC needs JIRA_AUTH_TYPE=bearer with a Personal Access Token.
+   - To re-enter saved VS Code secret inputs: Press Ctrl+Shift+P -> type
+     "MCP: List Servers" -> restart the server or clear saved input values.
+
+3. Company firewall / proxy / SSL certificate error:
+   - Ask IT for your company's root certificate (.pem file).
+   - Set Windows Environment Variable: NODE_EXTRA_CA_CERTS = C:\path\to\ca.pem
+   - Restart VS Code. (Never disable SSL checks!)
+
+4. "Working tree has uncommitted changes" during branch pull:
+   - You have unsaved/uncommitted edits in Git. Commit, stash, or discard
+     them first, then tell the agent to try pulling again.
+
+5. Want to switch from Brownfield to Greenfield (or change org/branch names)?
+   - Just re-run:  pwsh -File scripts/Initialize-SDLC.ps1
+   - Or edit "sdlc.config.json" directly.
+
+6. "sf code-analyzer" warning during verification:
+   - That plugin is optional. To install it once, run:
+     sf plugins install @salesforce/plugin-code-analyzer
+
+7. "Refusing to send request to <host>: host is not on the allow-list":
+   - Your Jira/Git is company-hosted. Add its address to SDLC_ALLOWED_HOSTS in
+     your private ".env" file (see Step 4), then restart the MCP servers.
+
+8. "GATE BLOCK ...":
+   - The agent tried to branch/commit/push/open a PR before you approved a
+     checkpoint (or the saved progress file is missing). Run /sdlc-start,
+     approve the checkpoint in chat, and try again.
+
+9. "Jira project ... is not allowed" or "Field(s) not allowed to be updated":
+   - Ask your team lead to add the project to "allowedProjectKeys" (or fix
+     "projectKey") in sdlc.config.json - these limits protect other projects.
+
+10. Every file shows as "modified" in Git on Windows:
+   - That is only a line-ending difference. Run once:  git add --renormalize .
+
+11. Need to check if your Jira & Git logins actually work?
+   - In Copilot Chat, ask:
+       "Run jira_whoami and git_whoami to check my logins."
+   - It shows your name/email/provider without ever showing your tokens.
+
+
+--------------------------------------------------------------------------------
+WHERE TO READ MORE (IF YOU EVER WANT DETAILS)
+--------------------------------------------------------------------------------
+  README.md                        Overview + visual workflow flowchart
+  docs\SETUP-GUIDE.md              Detailed technical setup
+  docs\CONFIGURATION.md            All sdlc.config.json options explained
+  docs\WORKFLOW-GUIDE.md           Step-by-step playbook
+  docs\SECURITY-AND-CREDENTIALS.md Security & credential architecture
+  docs\SKILLS-CATALOG.md           List of all 54 Salesforce skills
+  docs\SF-SKILLS-COVERAGE-MAP.md   Mapping to all 275 forcedotcom/sf-skills
+  config\presets\providers-guide.md  Copy-paste examples for every Jira & Git host
+
+================================================================================
+  You're all set! Open VS Code Copilot Chat and enjoy smoother Salesforce SDLC.
+================================================================================

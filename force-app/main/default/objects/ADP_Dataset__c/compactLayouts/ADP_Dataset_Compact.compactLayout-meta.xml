@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CompactLayout xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>ADP_Dataset_Compact</fullName>
+    <fields>Name</fields>
+    <fields>Is_Active__c</fields>
+    <fields>Object_API_Name__c</fields>
+    <fields>Last_Preview_Count__c</fields>
+    <label>ADP Dataset Compact</label>
+</CompactLayout>

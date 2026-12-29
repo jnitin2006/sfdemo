@@ -1,0 +1,3 @@
+<aura:component implements="lightning:actionOverride,force:hasRecordId" access="global" description="Opens SOQL Studio when someone chooses New or Edit on a dataset. It only hands over to the SOQL Studio full-page component.">
+    <c:adpSoqlStudioPage recordId="{!v.recordId}" />
+</aura:component>

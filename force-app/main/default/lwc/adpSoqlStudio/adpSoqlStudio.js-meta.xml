@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>false</isExposed>
+    <description>SOQL Studio main screen: build, check and save a dataset. It does not know where it is shown; the host decides what happens after save or cancel.</description>
+</LightningComponentBundle>
