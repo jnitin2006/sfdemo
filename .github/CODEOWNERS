@@ -1,0 +1,16 @@
+# Files that control credentials, guardrails and agent behaviour need review from a trusted owner.
+# TODO: replace @jnitin2006 with your platform/security team (e.g. @your-org/platform-security),
+# then enable "Require review from Code Owners" in branch protection for devorg / main.
+
+/sdlc.config.json                 @jnitin2006
+/sdlc.config.schema.json          @jnitin2006
+/config/presets/                  @jnitin2006
+/.vscode/                         @jnitin2006
+/mcp-servers/                     @jnitin2006
+/scripts/                         @jnitin2006
+/.github/workflows/               @jnitin2006
+/.github/agents/                  @jnitin2006
+/.github/prompts/                 @jnitin2006
+/.github/copilot-instructions.md  @jnitin2006
+/.github/CODEOWNERS               @jnitin2006
+/.gitattributes                   @jnitin2006

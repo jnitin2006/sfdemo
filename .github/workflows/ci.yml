@@ -1,0 +1,32 @@
+name: CI
+
+on:
+  push:
+    branches: [main, devorg, qaorg]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    steps:
+      # Hardening tip: pin these actions to full commit SHAs in your enterprise fork.
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+
+      - name: Syntax check MCP servers
+        run: |
+          for f in mcp-servers/*/*.js; do node --check "$f"; done
+
+      - name: Unit tests (zero dependencies, node:test)
+        run: node --test tests/*.test.js
+
+      - name: Validate config, skills and secret patterns
+        run: python3 scripts/validate_config.py
