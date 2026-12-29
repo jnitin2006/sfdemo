@@ -715,7 +715,10 @@ Enterprise Territory Management assignment, including planning assignments, when
    granted outside their profile.
 2. In a sandbox, as an administrator with **Modify All Data** on their profile, run
    `Database.executeBatch(new InactiveUserDeactivationBatch());` using Execute Anonymous.
-   Review the `ADP_Log__c` preview entries for the job ID and verify that Apex Jobs reports no errors.
+   Confirm that Apex Jobs reports no errors. In **Files > Owned by Me**, look for
+   **Inactive user deactivation preview - \<job ID\>**. Each scope with eligible users writes
+   a separate private CSV to the runner's personal Files; no file is created for an empty
+   scope. Keep the reports private and delete them when no longer required.
    If Territory Management is enabled, verify that a user assigned only to a planning territory
    is absent from the preview.
 3. Only after reviewing the candidates, explicitly opt in to updates with

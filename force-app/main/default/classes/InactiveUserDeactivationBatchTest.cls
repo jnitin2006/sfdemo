@@ -64,22 +64,41 @@ private class InactiveUserDeactivationBatchTest {
     }
 
     @IsTest
-    static void preview_reportsOnlyEligibleUsersWithoutWritingUserRecords() {
+    static void preview_reportsOnlyEligibleUsersInPrivateFiles() {
         Map<String, User> users = loadFixtures();
         InactiveUserDeactivationBatch batch = scopedBatch(new InactiveUserDeactivationBatch(), users);
         batch.cutoff = System.now().addDays(1);
 
+        Id previewId;
         System.runAs(users.get(RUNNER)) {
             Test.startTest();
-            Database.executeBatch(batch);
+            Id jobId = Database.executeBatch(batch);
             Test.stopTest();
+
+            String title = 'Inactive user deactivation preview - ' + jobId;
+            List<ContentVersion> previews = [
+                SELECT Id, OwnerId, FirstPublishLocationId, VersionData, ContentDocumentId
+                FROM ContentVersion WHERE Title = :title WITH USER_MODE
+            ];
+            System.Assert.areEqual(1, previews.size(), 'The runner should find one report for this scope.');
+            ContentVersion preview = previews[0];
+            previewId = preview.Id;
+            System.Assert.areEqual(UserInfo.getUserId(), preview.OwnerId, 'The runner must own the file.');
+            System.Assert.areEqual(UserInfo.getUserId(), preview.FirstPublishLocationId, 'Publish only to personal Files.');
+            System.Assert.areEqual('UserId\n' + users.get(CLOSED_CASE).Id, preview.VersionData.toString(),
+                'The report should contain only the eligible user.');
+            Id documentId = preview.ContentDocumentId;
+            for (ContentDocumentLink link : [
+                SELECT LinkedEntityId FROM ContentDocumentLink WHERE ContentDocumentId = :documentId
+            ]) {
+                System.Assert.areEqual(UserInfo.getUserId(), link.LinkedEntityId, 'No records or other users may be linked.');
+            }
         }
 
-        List<ADP_Log__c> entries = [
-            SELECT Related_Record_Id__c FROM ADP_Log__c WHERE Component__c = 'InactiveUserDeactivationBatch'
-        ];
-        System.Assert.areEqual(1, entries.size(), 'Only the eligible user should be reported.');
-        System.Assert.areEqual(String.valueOf(users.get(CLOSED_CASE).Id), entries[0].Related_Record_Id__c);
+        System.runAs(users.get(CLOSED_CASE)) {
+            Integer visibleReports = [SELECT COUNT() FROM ContentVersion WHERE Id = :previewId WITH USER_MODE];
+            System.Assert.areEqual(0, visibleReports, 'The affected user must not see the preview even with its ID.');
+        }
         System.Assert.isTrue(loadFixtures().get(CLOSED_CASE).IsActive, 'Preview must not deactivate its candidate.');
     }
 

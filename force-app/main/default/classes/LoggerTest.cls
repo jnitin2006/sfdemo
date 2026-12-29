@@ -16,12 +16,12 @@ private class LoggerTest {
         Assert.areEqual(0, Logger.pendingCount());
         List<ADP_Log__c> saved = [
             SELECT Component__c, Level__c, Message__c, Related_Record_Id__c, Running_Mode__c, Logged_On__c
-            FROM ADP_Log__c
+            FROM ADP_Log__c ORDER BY Level__c
         ];
         Assert.areEqual(3, saved.size());
-        Assert.areEqual(new Set<String>{ 'Error', 'Info', 'Warning' }, new Set<String>{
-            saved[0].Level__c, saved[1].Level__c, saved[2].Level__c
-        });
+        Assert.areEqual('Error', saved[0].Level__c);
+        Assert.areEqual('Info', saved[1].Level__c);
+        Assert.areEqual('Warning', saved[2].Level__c);
         Assert.areEqual('LoggerTest', saved[0].Component__c);
         Assert.areEqual(String.valueOf(someId), saved[0].Related_Record_Id__c);
         Assert.areEqual('Screen or API', saved[0].Running_Mode__c);

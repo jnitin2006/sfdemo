@@ -3,6 +3,7 @@ public with sharing class InactiveUserDeactivationBatch implements Database.Batc
     private static final Integer INACTIVITY_DAYS = 90;
     private static final String EXEMPTION_SET = 'Inactive_User_Deactivation_Exemption';
     private static final String TERRITORY_ASSOCIATION = 'UserTerritory2Association';
+    private static final String PREVIEW_TITLE = 'Inactive user deactivation preview - ';
     private static final Set<String> INTERNAL_USER_TYPES = new Set<String>{ 'Standard', 'CsnOnly', 'ChatterModerator' };
     private static final String INACTIVE_USERS =
         'SELECT Id FROM User WHERE IsActive = true AND UserType IN :internalUserTypes' +
@@ -13,7 +14,7 @@ public with sharing class InactiveUserDeactivationBatch implements Database.Batc
     @TestVisible private Datetime cutoff = System.now().addDays(-INACTIVITY_DAYS);
     @TestVisible private Set<Id> testUserIds;
 
-    /** Creates a preview that reports eligible users without changing their accounts. */
+    /** Creates a private preview for the runner without changing any user accounts. */
     public InactiveUserDeactivationBatch() {
         this(false);
     }
@@ -59,12 +60,8 @@ public with sharing class InactiveUserDeactivationBatch implements Database.Batc
             if (!updates.isEmpty()) {
                 update as user updates;
             }
-        } else {
-            Logger log = Logger.forComponent('InactiveUserDeactivationBatch');
-            for (Id candidateId : candidateIds) {
-                log.info('Eligible for deactivation (preview job ' + context.getJobId() + ').', candidateId);
-            }
-            Logger.flushMessagesOrThrow();
+        } else if (!candidateIds.isEmpty()) {
+            savePrivatePreview(context.getJobId(), candidateIds);
         }
     }
 
@@ -73,6 +70,23 @@ public with sharing class InactiveUserDeactivationBatch implements Database.Batc
      * @param context The batch job context.
      */
     public void finish(Database.BatchableContext context) {
+    }
+
+    private static void savePrivatePreview(Id jobId, Set<Id> candidateIds) {
+        List<String> rows = new List<String>{ 'UserId' };
+        for (Id candidateId : candidateIds) {
+            rows.add(String.valueOf(candidateId));
+        }
+        String title = PREVIEW_TITLE + jobId;
+        // Publish to the runner's personal Files, not to a record, library, or shared log.
+        insert as user new ContentVersion(
+            Title = title,
+            PathOnClient = title + '.csv',
+            VersionData = Blob.valueOf(String.join(rows, '\n')),
+            FirstPublishLocationId = UserInfo.getUserId(),
+            SharingPrivacy = 'P',
+            SharingOption = 'R'
+        );
     }
 
     private Set<Id> eligibleIds(Set<Id> scopeIds, Id exemptionSetId) {
