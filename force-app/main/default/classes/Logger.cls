@@ -103,12 +103,7 @@ public without sharing class Logger {
         if (pendingLogs.isEmpty()) {
             return;
         }
-        List<ADP_Log__c> records = new List<ADP_Log__c>();
-        for (LogMessage pending : pendingLogs) {
-            records.add(pending.toRecord());
-        }
-        pendingLogs.clear();
-
+        List<ADP_Log__c> records = drainMessages();
         try {
             List<Database.SaveResult> results = Database.insert(records, false);
             for (Database.SaveResult saved : results) {
@@ -118,6 +113,13 @@ public without sharing class Logger {
             }
         } catch (Exception problem) {
             System.debug(LoggingLevel.ERROR, 'Log entries could not be saved: ' + problem.getMessage());
+        }
+    }
+
+    /** Saves entries atomically in system mode for trusted automation whose output is the log itself. */
+    public static void flushMessagesOrThrow() {
+        if (!pendingLogs.isEmpty()) {
+            insert as system drainMessages();
         }
     }
 
@@ -132,6 +134,15 @@ public without sharing class Logger {
     // ---------------------------------------------------------------------------
     // Internal helpers
     // ---------------------------------------------------------------------------
+
+    private static List<ADP_Log__c> drainMessages() {
+        List<ADP_Log__c> records = new List<ADP_Log__c>();
+        for (LogMessage pending : pendingLogs) {
+            records.add(pending.toRecord());
+        }
+        pendingLogs.clear();
+        return records;
+    }
 
     private void add(String severity, String message, String stackTrace, Id relatedRecordId) {
         pendingLogs.add(new LogMessage(componentName, severity, message, stackTrace, relatedRecordId));

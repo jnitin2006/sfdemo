@@ -701,6 +701,30 @@ To onboard a **second, third, or tenth** Salesforce project (brownfield or green
 
 ---
 
+## Inactive-user deactivation
+
+[`InactiveUserDeactivationBatch`](./force-app/main/default/classes/InactiveUserDeactivationBatch.cls)
+checks active internal users whose last login was more than 90 days ago. For users who have
+never logged in, it uses account creation instead. It skips the runner, privileged profiles,
+owners of open Cases or any Opportunities (including closed ones), and users with any
+Enterprise Territory Management assignment, including planning assignments, when enabled.
+
+1. Before running, assign **Inactive User Deactivation Exemption** directly to all
+   administrators, integration and service accounts, and emergency access users. The set
+   grants no access; it marks protected accounts, including users whose admin privileges are
+   granted outside their profile.
+2. In a sandbox, as an administrator with **Modify All Data** on their profile, run
+   `Database.executeBatch(new InactiveUserDeactivationBatch());` using Execute Anonymous.
+   Review the `ADP_Log__c` preview entries for the job ID and verify that Apex Jobs reports no errors.
+   If Territory Management is enabled, verify that a user assigned only to a planning territory
+   is absent from the preview.
+3. Only after reviewing the candidates, explicitly opt in to updates with
+   `Database.executeBatch(new InactiveUserDeactivationBatch(true));`. The job reevaluates
+   eligibility. An update failure rolls back that scope and is reported in Apex Jobs.
+   Nothing is scheduled automatically.
+
+---
+
 ## 17. Related Documentation Index
 
 - [`SETUP-GUIDE-EASY.txt`](./SETUP-GUIDE-EASY.txt) — Plain-English onboarding guide (Before/After tree, SSO steps, ASCII flowchart, troubleshooting)
