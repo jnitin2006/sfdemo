@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Inventory_Quantities_Valid</fullName>
+    <active>true</active>
+    <description>CRM-TEST-004: Inventory can never be negative or over-reserved.</description>
+    <errorConditionFormula>OR(
+    ISBLANK(Product__c),
+    BLANKVALUE(Total_Quantity__c, 0) &lt; 0,
+    BLANKVALUE(Reserved_Quantity__c, 0) &lt; 0,
+    BLANKVALUE(Reserved_Quantity__c, 0) &gt; BLANKVALUE(Total_Quantity__c, 0)
+)</errorConditionFormula>
+    <errorMessage>A product is required, inventory quantities can't be negative, and Reserved Quantity can't exceed Total Quantity.</errorMessage>
+</ValidationRule>
