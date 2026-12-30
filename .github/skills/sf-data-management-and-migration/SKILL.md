@@ -6,7 +6,7 @@ description: Use when importing, exporting, seeding, upserting, deleting, or mig
 # Salesforce Data Management & Migration
 
 ## 1. Safety First
-- Verify `targetOrgAlias` is **NOT** in `salesforce.protectedOrgAliases` before any insert/update/upsert/delete!
+- Verify the target org alias is **NOT** in `salesforce.protectedOrgAliases` before any insert/update/upsert/delete!
 - Always export a backup CSV/JSON before running bulk updates or deletes in shared sandboxes.
 - Never commit real customer PII or production CSV extracts to Git (store temp files in `.sdlc/cache/`).
 

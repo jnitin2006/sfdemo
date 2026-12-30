@@ -12,7 +12,7 @@ Execute the reusable inventory script (PowerShell 7):
 ```powershell
 pwsh -File scripts/Scan-SalesforceReuse.ps1 -OutputFormat json
 ```
-If PowerShell is unavailable, search `salesforce.sourcePaths` across every category listed in `salesforce.reuseScan.scanCategories`.
+If PowerShell is unavailable, search `salesforce.sourcePaths` across every metadata category (Apex, triggers, LWC, Aura, Flows, objects/fields, CMDT, labels, Permission Sets).
 
 ## 2. What to Inventory (Checklist)
 | Category | Look For | Typical Reuse Opportunity |
@@ -27,7 +27,7 @@ If PowerShell is unavailable, search `salesforce.sourcePaths` across every categ
 | Integration | Named Credentials, External Credentials, HTTP callout utilities | Reuse auth credential and retry/callout wrapper |
 
 ## 3. Optional Read-Only Org Check (When Connected)
-When `salesforce.targetOrgAlias` is configured and authenticated (read-only queries only):
+When the `featureTarget` stage (or the stage being promoted to) has an `orgAlias` that is authenticated (read-only queries only):
 - Query Tooling API or `sf org list metadata` for metadata that may exist in the org but not yet in local source.
 - Check `FlowDefinitionView` (active Flows), `ApexTrigger` (active triggers), and `EntityDefinition` / `FieldDefinition` on impacted objects.
 

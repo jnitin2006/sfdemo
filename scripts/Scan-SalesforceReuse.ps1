@@ -4,7 +4,7 @@
     Scans Salesforce source directories to build a reusable component inventory catalog.
 .DESCRIPTION
     Supports Step 9 ("Scan org / Find reusable items") of the Agentic SDLC workflow.
-    Reads sourcePaths and reuseScan settings from sdlc.config.json and outputs JSON or Markdown.
+    Reads salesforce.sourcePaths from sdlc.config.json and outputs JSON or Markdown.
 .EXAMPLE
     pwsh -File scripts/Scan-SalesforceReuse.ps1 -OutputFormat markdown -OutFile .sdlc/reports/reuse-catalog.md
 #>
