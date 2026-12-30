@@ -2,9 +2,9 @@
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$id": "https://example.local/salesforce-agentic-sdlc/sdlc.config.schema.json",
   "title": "Salesforce Agentic SDLC Configuration",
-  "description": "Generic, reusable configuration for VS Code + GitHub Copilot Salesforce Agentic SDLC (greenfield and brownfield).",
+  "description": "Configuration for the VS Code + GitHub Copilot Salesforce Agentic SDLC (greenfield and brownfield).",
   "type": "object",
-  "required": ["version", "project", "salesforce", "git", "jira", "workflow", "security"],
+  "required": ["version", "project", "salesforce", "git", "jira", "workflow"],
   "properties": {
     "version": { "type": "string" },
     "project": {
@@ -12,114 +12,105 @@
       "required": ["name", "mode"],
       "properties": {
         "name": { "type": "string" },
-        "mode": { "type": "string", "enum": ["brownfield", "greenfield"] },
-        "description": { "type": "string" }
+        "mode": { "type": "string", "enum": ["brownfield", "greenfield"], "description": "brownfield = existing org/codebase, reuse-first; greenfield = new org/codebase, architecture scaffolding." }
+      }
+    },
+    "pipeline": {
+      "type": "object",
+      "description": "Delivery pipeline: where feature branches start, which stage they PR into, and how changes are promoted to later stages. Replaces the legacy git.baseBranch / targetPrBranch / promotion* keys.",
+      "required": ["baseBranch", "stages"],
+      "properties": {
+        "baseBranch": { "type": "string", "description": "Branch every feature branch is created from (e.g., main)." },
+        "featureBranchTemplate": { "type": "string", "description": "Feature branch name template. Tokens: {branchType}, {jiraId}, {jiraIdLower}, {projectKey}, {projectKeyLower}, {issueNumber}, {slug}, {issueType}, {fixVersion}, {release}, {env}, {user}, {gitUser}, {date}, {dateIso}, {time}, {year}, {month}, {day}." },
+        "lowercaseBranchNames": { "type": "boolean", "default": true },
+        "slugMaxLength": { "type": "integer", "minimum": 10, "maximum": 120, "default": 48 },
+        "branchTypeMap": { "type": "object", "additionalProperties": { "type": "string" }, "description": "Optional Jira issueType -> {branchType} map (case-insensitive), with an optional \"default\" key. Without a map every issue type becomes 'feature'. Example: {\"Story\": \"feature\", \"Bug\": \"bugfix\", \"Task\": \"chore\", \"default\": \"feature\"}." },
+        "featureTarget": { "type": "string", "description": "Stage (name or branch) that feature-branch PRs target. Defaults to the first stage. Cannot be a release stage." },
+        "stages": {
+          "type": "array",
+          "minItems": 1,
+          "description": "Ordered promotion stages. Every stage branch is automatically protected (no direct commits/pushes) and is the only allowed PR target.",
+          "items": {
+            "type": "object",
+            "required": ["name", "branch"],
+            "properties": {
+              "name": { "type": "string" },
+              "branch": { "type": "string" },
+              "orgAlias": { "type": "string", "default": "", "description": "Salesforce CLI alias of the stage org. Empty = no org (verification runs static checks only). Must not be a protectedOrgAlias." },
+              "requireDeploy": { "type": "boolean", "description": "Changes headed for this stage must deploy successfully to orgAlias (scripts/Invoke-SFVerify.ps1 -Deploy) before commit/push. Defaults to true when orgAlias is set." },
+              "testLevel": { "type": "string", "enum": ["NoTestRun", "RunSpecifiedTests", "RunLocalTests", "RunAllTestsInOrg"], "description": "Apex test level for deploys/dry-runs to this stage org (needs orgAlias). Defaults to salesforce.testLevel. The recorded deploy must have run at this level or stronger." },
+              "promoteVia": {
+                "type": "object",
+                "properties": {
+                  "type": { "type": "string", "enum": ["pr", "release"], "default": "pr", "description": "pr = feature branches PR directly into this stage; release = a release branch is cut from createFrom, approved commits are cherry-picked from cherryPickFrom, and only release branches may PR into this stage." },
+                  "createFrom": { "type": "string", "description": "Branch the release branch is created from (default: this stage branch)." },
+                  "cherryPickFrom": { "type": "string", "description": "Branch whose pending commits are cherry-picked (default: previous stage branch)." },
+                  "branchTemplate": { "type": "string", "default": "release/{targetBranch}-{date}-{time}", "description": "Release branch template; must start with a fixed folder prefix. Tokens: {source} (cherryPickFrom stage name), {sourceBranch}, {target}/{stage}, {targetBranch}, {orgAlias}, {date}, {dateIso}, {time} (HHMM UTC), {year}, {month}, {day}. The text before the first date/time token, with stage tokens filled in, must differ between release stages." }
+                }
+              }
+            }
+          }
+        }
       }
     },
     "salesforce": {
       "type": "object",
       "required": ["apiVersion", "sourcePaths"],
       "properties": {
-        "targetOrgAlias": { "type": "string" },
-        "devHubAlias": { "type": "string" },
         "apiVersion": { "type": "string" },
         "sourcePaths": { "type": "array", "items": { "type": "string" } },
-        "manifestPath": { "type": "string" },
-        "defaultOrgType": { "type": "string", "enum": ["sandbox", "scratch", "developer", "production"] },
-        "protectedOrgAliases": { "type": "array", "items": { "type": "string" } },
+        "protectedOrgAliases": { "type": "array", "items": { "type": "string" }, "description": "Org aliases the tools and scripts must never deploy or verify against." },
         "testLevel": { "type": "string", "enum": ["NoTestRun", "RunSpecifiedTests", "RunLocalTests", "RunAllTestsInOrg"] },
         "minimumCodeCoverage": { "type": "integer", "minimum": 0, "maximum": 100 },
         "codeAnalyzer": {
           "type": "object",
           "properties": {
             "enabled": { "type": "boolean" },
-            "engine": { "type": "string" },
             "failOnSeverity": { "type": "integer", "minimum": 1, "maximum": 5 }
           }
         },
-        "reuseScan": {
-          "type": "object",
-          "properties": {
-            "enabled": { "type": "boolean" },
-            "includeOrgMetadataCheck": { "type": "boolean" },
-            "scanCategories": { "type": "array", "items": { "type": "string" } }
-          }
-        },
-        "namingConventions": { "type": "object" }
+        "targetOrgAlias": { "type": "string", "description": "LEGACY (used only when no pipeline is configured): org used by scripts/Invoke-SFVerify.ps1." }
       }
     },
     "git": {
       "type": "object",
-      "required": ["baseBranch", "targetPrBranch", "featureBranchTemplate"],
       "properties": {
         "provider": { "type": "string", "enum": ["auto", "github", "gitlab", "bitbucket", "bitbucket-server", "azure-devops", "generic"] },
-        "ssoEnabled": { "type": "boolean", "description": "Set true when organization uses SSO/SAML (uses GCM browser SSO for git CLI + SSO-authorized PAT for PR APIs)." },
         "apiUrl": { "type": "string", "description": "Optional API base URL override for GitHub Enterprise, self-hosted GitLab, Bitbucket Server, or Azure DevOps." },
-        "azureDevOpsOrg": { "type": "string" },
-        "azureDevOpsProject": { "type": "string" },
-        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
-        "remoteName": { "type": "string" },
-        "baseBranch": { "type": "string" },
-        "baseBranchTemplate": { "type": "string", "description": "Optional template for base branch (e.g., release/{fixVersion}). Falls back to baseBranch when empty or token missing." },
-        "targetPrBranch": { "type": "string", "description": "Fallback promotion/PR target branch when no rule or promotionBranchTemplate resolves." },
-        "promotionBranchTemplate": { "type": "string", "description": "Optional template for PR/promotion target branch (e.g., promotion/promotion-{projectKey}-{issueNumber}-{gitUser})." },
-        "autoCreatePromotionBranch": { "type": "boolean", "description": "If true, creates and pushes a missing promotion target branch from baseBranch before opening the PR." },
-        "promotionBranchRules": {
-          "type": "array",
-          "description": "Ordered conditional rules resolving PR/promotion target branch from Jira metadata.",
-          "items": {
-            "type": "object",
-            "required": ["targetTemplate"],
-            "properties": {
-              "name": { "type": "string" },
-              "when": {
-                "type": "object",
-                "properties": {
-                  "issueTypes": { "type": "array", "items": { "type": "string" } },
-                  "branchTypes": { "type": "array", "items": { "type": "string" } },
-                  "labels": { "type": "array", "items": { "type": "string" } },
-                  "requiresField": { "type": "string" }
-                }
-              },
-              "targetTemplate": { "type": "string" }
-            }
-          }
-        },
-        "branchTypeMap": {
-          "type": "object",
-          "description": "Maps Jira issueType values to {branchType} prefixes (e.g., Story->feature, Bug->bugfix, Hotfix->hotfix).",
-          "additionalProperties": { "type": "string" }
-        },
-        "lowercaseBranchNames": { "type": "boolean" },
-        "slugMaxLength": { "type": "integer", "minimum": 10, "maximum": 120 },
-        "protectedBranches": { "type": "array", "items": { "type": "string" }, "description": "Branches that can never be committed/pushed to directly. These are ADDED to a built-in baseline (master, main, production, prod, release); the baseline cannot be removed." },
-        "featureBranchTemplate": { "type": "string", "description": "Template supporting {branchType}, {jiraId}, {jiraIdLower}, {projectKey}, {projectKeyLower}, {issueNumber}, {slug}, {issueType}, {fixVersion}, {release}, {env}, {date}, {year}, {month}, {user}, {gitUser}." },
+        "remoteName": { "type": "string", "default": "origin" },
         "commitMessageTemplate": { "type": "string" },
         "prTitleTemplate": { "type": "string" },
-        "allowForcePush": { "type": "boolean", "description": "Informational policy flag; the git tools never force-push. validate_config.py warns if set to true." },
-        "autoStageAll": { "type": "boolean", "description": "Agent-level policy: keep false. git_stage_and_commit always requires an explicit file list." },
-        "blockedStagePatterns": { "type": "array", "items": { "type": "string" }, "description": "File patterns that can never be staged. These are ADDED to a built-in baseline (.env, *.pem, *.key, *.jks, *.p12, id_rsa*, secrets*.json, ...); the baseline cannot be removed." }
+        "protectedBranches": { "type": "array", "items": { "type": "string" }, "description": "Optional extra protected branches. Added to the built-in baseline (master, main, production, prod, release) and all pipeline stage branches." },
+        "blockedStagePatterns": { "type": "array", "items": { "type": "string" }, "description": "Optional extra never-stage file patterns. Added to the built-in baseline (.env, *.pem, *.key, *.jks, *.p12, id_rsa*, secrets*.json, ...)." },
+        "azureDevOpsOrg": { "type": "string" },
+        "azureDevOpsProject": { "type": "string" },
+        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000, "default": 30000 },
+        "baseBranch": { "type": "string", "description": "LEGACY (no pipeline): base branch for feature branches." },
+        "baseBranchTemplate": { "type": "string", "description": "LEGACY (no pipeline)." },
+        "targetPrBranch": { "type": "string", "description": "LEGACY (no pipeline): fallback PR target." },
+        "promotionBranchTemplate": { "type": "string", "description": "LEGACY (no pipeline)." },
+        "autoCreatePromotionBranch": { "type": "boolean", "description": "LEGACY (no pipeline)." },
+        "promotionBranchRules": { "type": "array", "description": "LEGACY (no pipeline)." },
+        "featureBranchTemplate": { "type": "string", "description": "LEGACY (no pipeline): use pipeline.featureBranchTemplate." },
+        "branchTypeMap": { "type": "object", "additionalProperties": { "type": "string" }, "description": "LEGACY (no pipeline): use pipeline.branchTypeMap." },
+        "lowercaseBranchNames": { "type": "boolean", "description": "LEGACY (no pipeline)." },
+        "slugMaxLength": { "type": "integer", "description": "LEGACY (no pipeline)." }
       }
     },
     "jira": {
       "type": "object",
       "properties": {
         "deploymentType": { "type": "string", "enum": ["cloud", "server", "datacenter"] },
-        "ssoEnabled": { "type": "boolean", "description": "Set true when organization uses SSO/SAML (enables clear SSO diagnostics on 401/403/HTML redirects)." },
         "baseUrl": { "type": "string" },
         "authType": { "type": "string", "enum": ["auto", "basic", "bearer"] },
         "projectKey": { "type": "string" },
-        "apiVersion": { "type": "string", "enum": ["auto", "2", "3"] },
-        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000 },
-        "allowHttp": { "type": "boolean" },
-        "acceptanceCriteriaFields": { "type": "array", "items": { "type": "string" } },
-        "commentPrefixes": { "type": "object" },
-        "transitions": { "type": "object" },
-        "autoTransitionOnStart": { "type": "boolean" },
-        "autoTransitionOnPr": { "type": "boolean" },
-        "autoCommentChangeLog": { "type": "boolean" },
         "allowedProjectKeys": { "type": "array", "items": { "type": "string" }, "description": "Jira projects the tools may read/write. Empty = fall back to projectKey; if both are empty, any project is allowed." },
-        "updatableFields": { "type": "array", "items": { "type": "string" }, "default": ["summary", "description", "labels"], "description": "Fields jira_update_issue may change." }
+        "updatableFields": { "type": "array", "items": { "type": "string" }, "default": ["summary", "description", "labels"], "description": "Fields jira_update_issue may change." },
+        "acceptanceCriteriaFields": { "type": "array", "items": { "type": "string" } },
+        "commentPrefixes": { "type": "object", "additionalProperties": { "type": "string" } },
+        "apiVersion": { "type": "string", "enum": ["auto", "2", "3"], "default": "auto" },
+        "timeoutMs": { "type": "integer", "minimum": 1000, "maximum": 120000, "default": 30000 },
+        "allowHttp": { "type": "boolean", "default": false }
       }
     },
     "workflow": {
@@ -129,25 +120,9 @@
         "requirePullConfirmation": { "type": "boolean" },
         "requirePlanApprovalBeforeCoding": { "type": "boolean" },
         "requireChangesApprovalBeforePr": { "type": "boolean" },
-        "preferReuseBeforeNew": { "type": "boolean" },
-        "stateFilePath": { "type": "string" },
-        "enforceSecurityGate": { "type": "boolean", "description": "Agent-level rule: run the security audit before asking for Changes OK." },
-        "enforceGatesInTools": { "type": "boolean", "default": true, "description": "When true, the git MCP tools refuse to branch/commit/push/open a PR until the matching approvedGates are recorded in the state file for the current branch." },
+        "enforceGatesInTools": { "type": "boolean", "default": true, "description": "When true, the git MCP tools refuse to branch/commit/push/open a PR (and create release branches) until the matching approvedGates are recorded in the state file." },
+        "stateFilePath": { "type": "string", "default": ".sdlc/state/current-story.json" },
         "auditLogPath": { "type": "string", "default": ".sdlc/logs/audit.jsonl", "description": "Append-only JSONL audit log of every MCP tool call (must stay inside the project root; override location with SDLC_AUDIT_LOG)." }
-      }
-    },
-    "security": {
-      "type": "object",
-      "properties": {
-        "requireWithSharing": { "type": "boolean" },
-        "requireCrudFlsEnforcement": { "type": "boolean" },
-        "preferUserMode": { "type": "boolean" },
-        "blockProfileEditsByDefault": { "type": "boolean" },
-        "preferPermissionSets": { "type": "boolean" },
-        "blockHardcodedSecrets": { "type": "boolean" },
-        "blockHardcodedIds": { "type": "boolean" },
-        "allowWithoutSharingOnlyWithJustification": { "type": "boolean" },
-        "requireRunAsPermissionTests": { "type": "boolean" }
       }
     }
   }

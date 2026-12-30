@@ -12,7 +12,8 @@ const { promisify } = require('node:util');
 const path = require('node:path');
 const { McpServer, redactSecrets } = require('../shared/mcp-server');
 const { loadSdlcConfig, envOr, resolveInsideRoot } = require('../shared/config-loader');
-const { assertGates, recordFeatureBranch } = require('../shared/gates');
+const { assertGates, assertDeployment, gatesEnforced, recordFeatureBranch, recordRelease, completeRelease } = require('../shared/gates');
+const { computeSourceFingerprint } = require('../shared/source-fingerprint');
 const {
   stripCredentialsFromUrl,
   parseRemoteUrl,
@@ -21,6 +22,15 @@ const {
   listPullRequests,
 } = require('./providers');
 const { resolveBranchNames } = require('./branch-template');
+const {
+  normalizePipeline,
+  toBranchConfig,
+  findStage,
+  releasePrefix,
+  releaseStageForBranch,
+  renderReleaseBranch,
+  assertPipelinePr,
+} = require('./pipeline');
 const {
   BASELINE_BLOCKED_STAGE_PATTERNS,
   BASELINE_PROTECTED_BRANCHES,
@@ -44,27 +54,31 @@ function resolveAuditLogPath() {
 
 function getGitSettings() {
   const gitCfg = config?.git || {};
+  const pipeline = normalizePipeline(config);
+  const branchCfg = toBranchConfig(config);
   return {
-    rawGitConfig: gitCfg,
+    rawGitConfig: branchCfg,
+    pipeline,
     provider: envOr('GIT_PROVIDER', gitCfg.provider || 'auto').toLowerCase(),
-    ssoEnabled: gitCfg.ssoEnabled !== false,
     apiUrl: envOr('GIT_API_URL', gitCfg.apiUrl || ''),
     remoteName: gitCfg.remoteName || 'origin',
-    baseBranch: gitCfg.baseBranch || 'master',
-    baseBranchTemplate: gitCfg.baseBranchTemplate || '',
-    targetPrBranch: gitCfg.targetPrBranch || 'develop',
-    promotionBranchTemplate: gitCfg.promotionBranchTemplate || '',
-    autoCreatePromotionBranch: Boolean(gitCfg.autoCreatePromotionBranch),
-    promotionBranchRules: gitCfg.promotionBranchRules || [],
-    branchTypeMap: gitCfg.branchTypeMap || { default: 'feature' },
-    lowercaseBranchNames: gitCfg.lowercaseBranchNames !== false,
-    slugMaxLength: Number(gitCfg.slugMaxLength) || 48,
-    // Config can add protected branches but never remove the baseline set.
-    protectedBranches: unionList(BASELINE_PROTECTED_BRANCHES, gitCfg.protectedBranches),
-    featureBranchTemplate: gitCfg.featureBranchTemplate || '{branchType}/{jiraId}-{slug}',
+    baseBranch: branchCfg.baseBranch || 'master',
+    baseBranchTemplate: branchCfg.baseBranchTemplate || '',
+    targetPrBranch: branchCfg.targetPrBranch || 'develop',
+    promotionBranchTemplate: branchCfg.promotionBranchTemplate || '',
+    autoCreatePromotionBranch: Boolean(branchCfg.autoCreatePromotionBranch),
+    promotionBranchRules: branchCfg.promotionBranchRules || [],
+    branchTypeMap: branchCfg.branchTypeMap || { default: 'feature' },
+    lowercaseBranchNames: branchCfg.lowercaseBranchNames !== false,
+    slugMaxLength: Number(branchCfg.slugMaxLength) || 48,
+    // Config can add protected branches but never remove the baseline set; stage branches are always protected.
+    protectedBranches: unionList(BASELINE_PROTECTED_BRANCHES, [
+      ...(Array.isArray(gitCfg.protectedBranches) ? gitCfg.protectedBranches : []),
+      ...(pipeline ? pipeline.stages.map((st) => st.branch) : []),
+    ]),
+    featureBranchTemplate: branchCfg.featureBranchTemplate || '{branchType}/{jiraId}-{slug}',
     commitMessageTemplate: gitCfg.commitMessageTemplate || '{jiraId}: {summary}',
     prTitleTemplate: gitCfg.prTitleTemplate || '{jiraId}: {summary}',
-    allowForcePush: Boolean(gitCfg.allowForcePush),
     // Config can add blocked patterns but never remove the baseline set.
     blockedStagePatterns: unionList(BASELINE_BLOCKED_STAGE_PATTERNS, gitCfg.blockedStagePatterns),
     token: envOr('GIT_TOKEN', ''),
@@ -75,6 +89,85 @@ function getGitSettings() {
     commitEmail: envOr('GIT_COMMIT_EMAIL', ''),
     timeoutMs: Number(envOr('GIT_TIMEOUT_MS', String(gitCfg.timeoutMs || 30000))) || 30000,
   };
+}
+
+function describeTarget(s, resolved) {
+  if (!s.pipeline || resolved.promotionSource === 'override') return resolved.promotionSource;
+  return `pipeline.featureTarget (${s.pipeline.featureTarget.name})`;
+}
+
+/** Stage a branch's changes are headed for: its release stage, else the pipeline featureTarget. */
+function stageForSource(s, branch) {
+  if (!s.pipeline) return null;
+  return releaseStageForBranch(s.pipeline, branch) || s.pipeline.featureTarget;
+}
+
+/**
+ * For push/PR (`requireClean`), what was deployed must equal what is pushed: the branch must be checked
+ * out and the source paths must have no uncommitted/untracked changes, so the working-tree fingerprint
+ * is the committed content.
+ */
+async function assertStageDeployment(stage, branch, { requireClean = false } = {}) {
+  if (!stage?.requireDeploy || !gatesEnforced(config)) return { enforced: false };
+  const sourcePaths = config?.salesforce?.sourcePaths?.length ? config.salesforce.sourcePaths : ['force-app'];
+  if (requireClean) {
+    const current = await getCurrentBranch();
+    if (current !== branch) {
+      throw new Error(`DEPLOY BLOCK (stage "${stage.name}"): check out "${branch}" (current: "${current}") so the deployed source can be compared with what is pushed.`);
+    }
+    const dirty = (await runGit(['status', '--porcelain', '--untracked-files=all', '--', ...sourcePaths])).stdout.trim();
+    if (dirty) {
+      throw new Error(`DEPLOY BLOCK (stage "${stage.name}"): uncommitted changes under ${sourcePaths.join(', ')}; what is pushed must be exactly what was deployed. Commit or discard them, then redeploy if needed.`);
+    }
+  }
+  const { fingerprint } = computeSourceFingerprint(projectRoot, sourcePaths);
+  return assertDeployment(config, projectRoot, { stage, branch, fingerprint });
+}
+
+/** A release-prefixed branch may only push/PR as the release recorded by git_create_release_branch. */
+function assertReleaseSource(s, branch, gate) {
+  if (!s.pipeline || !gate?.enforced || gate.release) return;
+  const stage = releaseStageForBranch(s.pipeline, branch);
+  if (stage) {
+    throw new Error(`GATE BLOCK (release): "${branch}" uses the release prefix of stage "${stage.name}" but is not the release branch recorded by git_create_release_branch.`);
+  }
+}
+
+const JIRA_ID_RE = /^[A-Za-z][A-Za-z0-9_]*-\d+$/;
+
+/** Commits on cherryPickFrom whose changes are not yet on createFrom (oldest first). */
+async function releaseCandidates(s, stage, jiraIds = []) {
+  const from = assertSafeRefName(stage.promoteVia.createFrom, 'createFrom');
+  const src = assertSafeRefName(stage.promoteVia.cherryPickFrom, 'cherryPickFrom');
+  await runGit(['fetch', s.remoteName, from, src]);
+  const args = [
+    'log', '--reverse', '--no-merges', '--right-only', '--cherry-pick',
+    '--pretty=format:%H|%h|%ad|%an|%s', '--date=short',
+  ];
+  const ids = (Array.isArray(jiraIds) ? jiraIds : []).map((id) => String(id).trim()).filter(Boolean);
+  for (const id of ids) {
+    if (!JIRA_ID_RE.test(id)) throw new Error(`Invalid Jira ID "${id}".`);
+    args.push(`--grep=(^|[^A-Za-z0-9_-])${id}([^0-9]|$)`);
+  }
+  if (ids.length) args.push('--extended-regexp', '--regexp-ignore-case');
+  args.push(`${s.remoteName}/${from}...${s.remoteName}/${src}`);
+  const res = await runGit(args);
+  return res.stdout
+    ? res.stdout.split(/\r?\n/).filter(Boolean).map((line) => {
+        const [sha, short, date, author, ...rest] = line.split('|');
+        return { sha, short, date, author, subject: rest.join('|') };
+      })
+    : [];
+}
+
+function requireReleaseStage(s, stageName) {
+  if (!s.pipeline) throw new Error('No pipeline is configured in sdlc.config.json, so release branches are not available.');
+  const stage = findStage(s.pipeline, stageName);
+  if (!stage || stage.promoteVia.type !== 'release') {
+    const names = s.pipeline.stages.filter((st) => st.promoteVia.type === 'release').map((st) => st.name);
+    throw new Error(`"${stageName}" is not a release stage (release stages: ${names.join(', ') || 'none'}).`);
+  }
+  return stage;
 }
 
 async function runGit(args, cwd = projectRoot) {
@@ -173,30 +266,33 @@ server.registerTool(
     const s = getGitSettings();
     const remote = await getRemoteInfo(s.remoteName);
     const provider = detectProvider(remote.parsed, s.provider);
+    const branching = s.pipeline
+      ? { pipeline: s.pipeline }
+      : {
+          baseBranch: s.baseBranch,
+          baseBranchTemplate: s.baseBranchTemplate,
+          targetPrBranch: s.targetPrBranch,
+          promotionBranchTemplate: s.promotionBranchTemplate,
+          autoCreatePromotionBranch: s.autoCreatePromotionBranch,
+          promotionBranchRules: s.promotionBranchRules,
+          featureBranchTemplate: s.featureBranchTemplate,
+        };
     return {
       configPath,
       projectRoot,
       remoteName: s.remoteName,
       remoteUrl: remote.rawRedacted || '(not configured)',
       detectedProvider: provider,
-      ssoEnabled: s.ssoEnabled,
-      baseBranch: s.baseBranch,
-      baseBranchTemplate: s.baseBranchTemplate,
-      targetPrBranch: s.targetPrBranch,
-      promotionBranchTemplate: s.promotionBranchTemplate,
-      autoCreatePromotionBranch: s.autoCreatePromotionBranch,
-      promotionBranchRules: s.promotionBranchRules,
+      ...branching,
       branchTypeMap: s.branchTypeMap,
       lowercaseBranchNames: s.lowercaseBranchNames,
       slugMaxLength: s.slugMaxLength,
       protectedBranches: s.protectedBranches,
-      featureBranchTemplate: s.featureBranchTemplate,
       apiUrlOverride: s.apiUrl || '(auto)',
       timeoutMs: s.timeoutMs,
       commitMessageTemplate: s.commitMessageTemplate,
       prTitleTemplate: s.prTitleTemplate,
       hasGitToken: Boolean(s.token),
-      allowForcePush: s.allowForcePush,
     };
   }
 );
@@ -355,7 +451,8 @@ server.registerTool(
   async (args) => {
     const s = getGitSettings();
     const gitUser = await getEffectiveGitUser(args?.gitUser || args?.user);
-    return resolveBranchNames(s.rawGitConfig, { ...(args || {}), gitUser, user: gitUser });
+    const resolved = resolveBranchNames(s.rawGitConfig, { ...(args || {}), gitUser, user: gitUser });
+    return { ...resolved, promotionSource: describeTarget(s, resolved) };
   }
 );
 
@@ -395,6 +492,9 @@ server.registerTool(
     if (s.protectedBranches.includes(target)) {
       throw new Error(`Refusing to use protected branch "${target}" as a feature branch.`);
     }
+    if (releaseStageForBranch(s.pipeline, target)) {
+      throw new Error(`Refusing feature branch "${target}": that prefix is reserved for release branches (use git_create_release_branch).`);
+    }
 
     const preStatus = await getStatusSummary();
     if (!preStatus.clean) {
@@ -424,7 +524,7 @@ server.registerTool(
       baseBranch: base,
       baseSource: resolved.baseSource,
       plannedPromotionBranch: resolved.promotionBranch,
-      promotionSource: resolved.promotionSource,
+      promotionSource: describeTarget(s, resolved),
       baseCommit: (await runGit(['rev-parse', '--short', base])).stdout.trim(),
     };
   }
@@ -518,6 +618,7 @@ server.registerTool(
       throw new Error(`Refusing to commit directly to protected branch "${branch}".`);
     }
     assertGates(config, projectRoot, 'commit', { currentBranch: branch });
+    await assertStageDeployment(stageForSource(s, branch), branch);
     // --literal-pathspecs: git must treat every path literally (no glob / pathspec-magic expansion).
     await runGit(['--literal-pathspecs', 'add', '--', ...safeFiles]);
     const commitRes = await runGit(['commit', '-m', message]);
@@ -543,7 +644,9 @@ server.registerTool(
     if (s.protectedBranches.includes(target)) {
       throw new Error(`Refusing to push directly to protected branch "${target}".`);
     }
-    assertGates(config, projectRoot, 'pr', { currentBranch: target });
+    const gate = assertGates(config, projectRoot, 'pr', { currentBranch: target });
+    assertReleaseSource(s, target, gate);
+    await assertStageDeployment(stageForSource(s, target), target, { requireClean: true });
     // Explicit refspec so only the named local branch is pushed (never "matching" / all refs).
     const res = await runGit(['push', '-u', s.remoteName, `refs/heads/${target}:refs/heads/${target}`]);
     return {
@@ -558,7 +661,7 @@ server.registerTool(
 server.registerTool(
   {
     name: 'git_create_pull_request',
-    description: 'Create a Pull Request / Merge Request on GitHub, GitLab, Bitbucket, or Azure DevOps. Target promotion branch is resolved dynamically from promotionBranchRules / promotionBranchTemplate (falling back to targetPrBranch) unless explicitly overridden.',
+    description: 'Create a Pull Request / Merge Request on GitHub, GitLab, Bitbucket, or Azure DevOps. Never merges. With a pipeline configured, feature branches target pipeline.featureTarget and release branches target their release stage; any override must be a pipeline stage branch. Without a pipeline, the target is resolved from promotionBranchRules / promotionBranchTemplate / targetPrBranch.',
     inputSchema: {
       type: 'object',
       required: ['title', 'body'],
@@ -566,7 +669,7 @@ server.registerTool(
         title: { type: 'string' },
         body: { type: 'string' },
         sourceBranch: { type: 'string', description: 'Defaults to current branch' },
-        targetBranch: { type: 'string', description: 'Optional explicit override (otherwise resolved from promotionBranchRules / promotionBranchTemplate / targetPrBranch)' },
+        targetBranch: { type: 'string', description: 'Optional explicit target (pipeline: must be a stage branch; legacy: overrides promotionBranchRules / promotionBranchTemplate / targetPrBranch)' },
         jiraId: { type: 'string', description: 'Optional Jira ID for dynamic target resolution' },
         summary: { type: 'string', description: 'Optional summary for dynamic target resolution' },
         issueType: { type: 'string', description: 'Optional Jira issue type (e.g., Story, Bug, Hotfix)' },
@@ -576,7 +679,7 @@ server.registerTool(
         env: { type: 'string', description: 'Optional environment name' },
         user: { type: 'string', description: 'Optional developer handle' },
         labels: { type: 'array', items: { type: 'string' }, description: 'Optional Jira labels for promotionBranchRules' },
-        createTargetBranchIfMissing: { type: 'boolean', description: 'Override git.autoCreatePromotionBranch: create & push target branch from baseBranch if absent on remote' },
+        createTargetBranchIfMissing: { type: 'boolean', description: 'Legacy mode only: override git.autoCreatePromotionBranch' },
         draft: { type: 'boolean', default: false },
       },
     },
@@ -585,25 +688,40 @@ server.registerTool(
     const { title, body, sourceBranch, targetBranch, draft = false } = args;
     const s = getGitSettings();
     const source = assertSafeRefName(sourceBranch || (await getCurrentBranch()), 'sourceBranch');
-    const gitUser = await getEffectiveGitUser(args.gitUser || args.user);
-    const resolved = resolveBranchNames(s.rawGitConfig, {
-      ...args,
-      gitUser,
-      user: gitUser,
-      targetBranch,
-    });
-    const target = assertSafeRefName(resolved.promotionBranch, 'targetBranch');
+    let target;
+    let targetResolution;
+    let targetStage = null;
+    let resolved = null;
+    if (s.pipeline) {
+      const releaseStage = releaseStageForBranch(s.pipeline, source);
+      const defaultStage = releaseStage || s.pipeline.featureTarget;
+      target = assertSafeRefName(targetBranch || defaultStage.branch, 'targetBranch');
+      targetStage = assertPipelinePr(s.pipeline, source, target);
+      targetResolution = targetBranch
+        ? `override (pipeline stage ${targetStage.name})`
+        : releaseStage
+          ? `pipeline release stage (${releaseStage.name})`
+          : `pipeline.featureTarget (${defaultStage.name})`;
+    } else {
+      const gitUser = await getEffectiveGitUser(args.gitUser || args.user);
+      resolved = resolveBranchNames(s.rawGitConfig, { ...args, gitUser, user: gitUser, targetBranch });
+      target = assertSafeRefName(resolved.promotionBranch, 'targetBranch');
+      targetResolution = resolved.promotionSource;
+    }
     if (source === target) {
       throw new Error(`sourceBranch and targetBranch cannot both be "${source}".`);
     }
-    assertGates(config, projectRoot, 'pr', { currentBranch: source });
+    const gate = assertGates(config, projectRoot, 'pr', { currentBranch: source });
+    assertReleaseSource(s, source, gate);
+    await assertStageDeployment(targetStage, source, { requireClean: true });
 
-    // Ensure dynamic promotion target branch exists on remote before opening PR
+    // Legacy mode only: ensure a dynamic promotion target branch exists on remote before opening PR
     let createdTargetBranch = false;
     const shouldEnsure =
-      args.createTargetBranchIfMissing !== undefined
+      !s.pipeline &&
+      (args.createTargetBranchIfMissing !== undefined
         ? Boolean(args.createTargetBranchIfMissing)
-        : s.autoCreatePromotionBranch;
+        : s.autoCreatePromotionBranch);
     const isProtectedTarget = s.protectedBranches.includes(target);
     if (shouldEnsure && !isProtectedTarget) {
       try {
@@ -650,10 +768,163 @@ server.registerTool(
       }
       throw err;
     });
+    let releaseApprovalConsumed = false;
+    if (gate.release) {
+      try {
+        releaseApprovalConsumed = completeRelease(config, projectRoot);
+      } catch (stateErr) {
+        server.log('warn', `Could not consume releaseApproved in state file: ${stateErr.message}`);
+      }
+    }
     return {
       ...result,
-      targetResolution: resolved.promotionSource,
+      targetResolution,
       createdTargetBranch,
+      releaseApprovalConsumed,
+    };
+  }
+);
+
+server.registerTool(
+  {
+    name: 'git_preview_release',
+    description: 'Read-only preview for a release stage: proposed release branch name and the commits on the cherry-pick source branch (e.g. qa) whose changes are not yet on the release base (e.g. main). Show this list to the developer for approval before git_create_release_branch.',
+    inputSchema: {
+      type: 'object',
+      required: ['stage'],
+      properties: {
+        stage: { type: 'string', description: 'Release stage name or branch from pipeline.stages (e.g., main)' },
+        jiraIds: { type: 'array', items: { type: 'string' }, description: 'Optional Jira IDs; only commits mentioning them are listed' },
+      },
+    },
+  },
+  async ({ stage: stageName, jiraIds = [] }) => {
+    const s = getGitSettings();
+    const stage = requireReleaseStage(s, stageName);
+    const commits = await releaseCandidates(s, stage, jiraIds);
+    return {
+      stage: stage.name,
+      targetBranch: stage.branch,
+      orgAlias: stage.orgAlias || '(none)',
+      requireDeploy: stage.requireDeploy,
+      testLevel: stage.testLevel || '(none)',
+      createFrom: stage.promoteVia.createFrom,
+      cherryPickFrom: stage.promoteVia.cherryPickFrom,
+      proposedBranch: renderReleaseBranch(stage, { lowercase: s.lowercaseBranchNames }),
+      commitCount: commits.length,
+      commits,
+      nextStep:
+        'Ask the developer to approve the exact commits. Only after explicit approval record state.release = { stage, approvedCommits: [<full SHAs>] } and approvedGates.releaseApproved = true, then call git_create_release_branch.',
+    };
+  }
+);
+
+server.registerTool(
+  {
+    name: 'git_create_release_branch',
+    description: 'Create a release branch from the release stage createFrom branch and cherry-pick (-x) the developer-approved commits from cherryPickFrom, oldest first. On conflict it aborts, removes the new branch and reports the conflicting commit. Requires approvedGates.releaseApproved and matching state.release.approvedCommits.',
+    inputSchema: {
+      type: 'object',
+      required: ['stage', 'commits'],
+      properties: {
+        stage: { type: 'string', description: 'Release stage name or branch (e.g., main)' },
+        commits: { type: 'array', items: { type: 'string' }, description: 'Commit SHAs from git_preview_release approved by the developer' },
+        branchName: { type: 'string', description: 'Optional explicit release branch name (must keep the template prefix)' },
+      },
+    },
+  },
+  async ({ stage: stageName, commits, branchName }) => {
+    const s = getGitSettings();
+    const stage = requireReleaseStage(s, stageName);
+    if (!Array.isArray(commits) || commits.length === 0) throw new Error('Provide the approved commit SHAs to cherry-pick.');
+    const gate = assertGates(config, projectRoot, 'release');
+
+    const preStatus = await getStatusSummary();
+    if (!preStatus.clean) {
+      throw new Error(`Working tree has ${preStatus.changedCount} uncommitted file(s). Clean or stash before creating a release branch.`);
+    }
+
+    const toFullSha = async (ref) =>
+      (await runGit(['rev-parse', '--verify', `${assertSafeRefName(ref, 'commit')}^{commit}`])).stdout.trim();
+    const requested = new Set();
+    for (const c of commits) requested.add(await toFullSha(c));
+
+    if (gate.enforced) {
+      const rel = gate.state.release || {};
+      if (rel.stage && rel.stage !== stage.name) {
+        throw new Error(`GATE BLOCK (release): approval recorded for stage "${rel.stage}", not "${stage.name}".`);
+      }
+      const approved = new Set();
+      for (const c of Array.isArray(rel.approvedCommits) ? rel.approvedCommits : []) approved.add(await toFullSha(c));
+      const same = approved.size === requested.size && [...requested].every((c) => approved.has(c));
+      if (!same) {
+        throw new Error('GATE BLOCK (release): requested commits do not match state.release.approvedCommits approved by the developer.');
+      }
+    }
+
+    const candidates = await releaseCandidates(s, stage);
+    const pending = new Set(candidates.map((c) => c.sha));
+    const notPending = [...requested].filter((c) => !pending.has(c));
+    if (notPending.length) {
+      throw new Error(
+        `Not pending on ${stage.promoteVia.cherryPickFrom} (already in ${stage.promoteVia.createFrom} or unknown): ${notPending.map((c) => c.slice(0, 8)).join(', ')}`
+      );
+    }
+    const ordered = candidates.filter((c) => requested.has(c.sha));
+
+    const branch = assertSafeRefName(branchName || renderReleaseBranch(stage, { lowercase: s.lowercaseBranchNames }), 'release branch');
+    if (!branch.startsWith(releasePrefix(stage))) {
+      throw new Error(`Release branch must start with "${releasePrefix(stage)}".`);
+    }
+    if (s.protectedBranches.includes(branch)) throw new Error(`Refusing to use protected branch "${branch}" as a release branch.`);
+    const localExists = (await runGit(['branch', '--list', branch])).stdout.trim();
+    const remoteExists = (await runGit(['ls-remote', '--heads', s.remoteName, branch])).stdout.trim();
+    if (localExists || remoteExists) throw new Error(`Release branch "${branch}" already exists.`);
+
+    const previousBranch = preStatus.branch;
+    await runGit(['checkout', '--no-track', '-b', branch, `${s.remoteName}/${stage.promoteVia.createFrom}`]);
+    const picked = [];
+    for (const c of ordered) {
+      try {
+        await runGit(['cherry-pick', '-x', c.sha]);
+        picked.push(c.short);
+      } catch (err) {
+        await runGit(['cherry-pick', '--abort']).catch(() => {});
+        await runGit(['checkout', previousBranch]).catch(() => {});
+        await runGit(['branch', '-D', branch]).catch(() => {});
+        return {
+          created: false,
+          conflict: { commit: c.short, subject: c.subject },
+          cherryPickedBeforeConflict: picked,
+          message: `Cherry-pick of ${c.short} conflicted; the release branch was removed. Resolve by adjusting the commit selection or fixing on ${stage.promoteVia.cherryPickFrom}.`,
+          error: err.message,
+        };
+      }
+    }
+
+    let stateRecorded = false;
+    try {
+      stateRecorded = recordRelease(config, projectRoot, {
+        stage: stage.name,
+        branch,
+        targetBranch: stage.branch,
+        commits: ordered.map((c) => c.sha),
+      });
+    } catch (stateErr) {
+      server.log('warn', `Could not record release in state file: ${stateErr.message}`);
+    }
+
+    return {
+      created: true,
+      stateReleaseRecorded: stateRecorded,
+      releaseBranch: branch,
+      createdFrom: `${s.remoteName}/${stage.promoteVia.createFrom}`,
+      targetBranch: stage.branch,
+      cherryPicked: picked,
+      requireDeploy: stage.requireDeploy,
+      nextStep: stage.requireDeploy
+        ? `Deploy to "${stage.orgAlias}" (pwsh -File scripts/Invoke-SFVerify.ps1 -TargetBranch ${stage.branch} -Deploy), then git_push_branch and git_create_pull_request.`
+        : 'git_push_branch, then git_create_pull_request.',
     };
   }
 );
@@ -705,6 +976,8 @@ server.setAnnotations({
   git_diff: READ_ONLY,
   git_log: READ_ONLY,
   git_list_pull_requests: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+  git_preview_release: { readOnlyHint: true, destructiveHint: false, openWorldHint: true },
+  git_create_release_branch: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   git_pull_branch: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   git_create_feature_branch: { readOnlyHint: false, destructiveHint: false, openWorldHint: true },
   git_stage_and_commit: { readOnlyHint: false, destructiveHint: false, openWorldHint: false },

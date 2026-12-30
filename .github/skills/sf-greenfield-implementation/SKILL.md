@@ -13,7 +13,7 @@ Apply when `project.mode` is `"greenfield"` in `sdlc.config.json` (or when desig
 - Separate optional sample/test data scripts (`data/`, `scripts/apex/`) from deployable metadata.
 
 ## 2. Clean Naming Conventions
-Read `salesforce.namingConventions` from `sdlc.config.json`. Default baseline when unconfigured:
+Use the team's naming conventions; agree them in the plan. Default baseline:
 - Apex classes: PascalCase with role suffix (`AccountService`, `AccountSelector`, `AccountDomain`, `AccountTriggerHandler`, `AccountServiceTest`).
 - Triggers: `<ObjectName>Trigger` (one trigger per sObject).
 - LWCs: lowerCamelCase (`accountSummaryCard`), reusable generic utilities prefixed clearly (e.g., `c-ui-modal`).

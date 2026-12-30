@@ -15,7 +15,7 @@ description: Use when building Salesforce Unlocked or Managed Second-Generation 
 - Keep package boundaries cohesive with **minimal circular dependencies** between packages (`dependencies` list in `sfdx-project.json`).
 - Use explicit `ancestorId` / `ancestorVersion` for Managed 2GP patch/minor lineage.
 - Remember **backward compatibility** for released global/public interfaces, SObject fields, and picklist API values — never remove/change released signatures in a way that breaks subscribers!
-- Store package versions & Dev Hub alias generically (`salesforce.devHubAlias`).
+- Keep the Dev Hub alias in each developer's local `sf` config (`sf config set target-dev-hub`), never hardcoded.
 
 ## 3. 1GP → 2GP Conversion & Subscriber Migration Planning
 1. Audit 1GP dependencies, global components, deprecated metadata, and subscriber customizations.

@@ -1,6 +1,6 @@
 # Salesforce Skills Catalog (54 Original Skills)
 
-Located in `.github/skills/<skill-name>/SKILL.md`, loaded progressively by GitHub Copilot. Covers **all 275 upstream entries** in `forcedotcom/sf-skills/tree/main/skills` (see full traceability in [`SF-SKILLS-COVERAGE-MAP.md`](./SF-SKILLS-COVERAGE-MAP.md)) plus core Agentic SDLC, brownfield/greenfield, and secure-coding workflows.
+Located in `.github/skills/<skill-name>/SKILL.md`, loaded progressively by GitHub Copilot. Loaded only from this project (never from outside the repository). Covers the main Salesforce platform domains plus core Agentic SDLC, brownfield/greenfield, and secure-coding workflows.
 
 ## 1. SDLC, Architecture & Implementation Strategy (5)
 - `sf-sdlc-workflow` — End-to-end JIRA-to-PR state machine, approval gates, loopbacks, state schema

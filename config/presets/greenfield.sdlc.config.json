@@ -1,139 +1,69 @@
 {
   "$schema": "../../sdlc.config.schema.json",
-  "version": "1.0.0",
+  "version": "2.0.0",
   "project": {
     "name": "New Salesforce Project (Greenfield)",
-    "mode": "greenfield",
-    "description": "Clean-architecture preset for new Salesforce implementations using scratch orgs/sandboxes, strict layering, Permission Set-first security, and CI-ready conventions."
+    "mode": "greenfield"
+  },
+  "pipeline": {
+    "baseBranch": "main",
+    "featureBranchTemplate": "{branchType}/{jiraId}-{slug}",
+    "branchTypeMap": { "Story": "feature", "Bug": "bugfix", "Task": "chore", "default": "feature" },
+    "slugMaxLength": 30,
+    "lowercaseBranchNames": false,
+    "featureTarget": "qa",
+    "stages": [
+      { "name": "qa", "branch": "qa", "orgAlias": "" },
+      {
+        "name": "main",
+        "branch": "main",
+        "orgAlias": "",
+        "promoteVia": {
+          "type": "release",
+          "createFrom": "main",
+          "cherryPickFrom": "qa",
+          "branchTemplate": "release/{source}-{target}-{dateIso}-{time}"
+        }
+      }
+    ]
   },
   "salesforce": {
-    "targetOrgAlias": "dev-scratch",
-    "devHubAlias": "devhub",
-    "apiVersion": "62.0",
+    "apiVersion": "67.0",
     "sourcePaths": ["force-app/main/default"],
-    "manifestPath": "manifest/package.xml",
-    "defaultOrgType": "scratch",
     "protectedOrgAliases": ["prod", "production"],
     "testLevel": "RunLocalTests",
     "minimumCodeCoverage": 90,
-    "codeAnalyzer": {
-      "enabled": true,
-      "engine": "sf code-analyzer",
-      "failOnSeverity": 2
-    },
-    "reuseScan": {
-      "enabled": true,
-      "includeOrgMetadataCheck": false,
-      "scanCategories": [
-        "classes",
-        "triggers",
-        "lwc",
-        "flows",
-        "objects",
-        "customMetadata",
-        "labels",
-        "permissionsets",
-        "permissionsetgroups",
-        "namedCredentials"
-      ]
-    },
-    "namingConventions": {
-      "prefix": "",
-      "apexClassSuffixes": {
-        "controller": "Controller",
-        "service": "Service",
-        "selector": "Selector",
-        "domain": "Domain",
-        "triggerHandler": "TriggerHandler",
-        "test": "Test",
-        "batch": "Batch",
-        "queueable": "Queueable"
-      },
-      "lwcPrefix": "",
-      "flowNamingPattern": "{ObjectOrDomain}_{TriggerType}_{Action}",
-      "permissionSetPattern": "{PersonaOrFeature}_{AccessLevel}"
-    }
+    "codeAnalyzer": { "enabled": true, "failOnSeverity": 2 }
   },
   "git": {
     "provider": "auto",
-    "ssoEnabled": true,
     "apiUrl": "",
-    "azureDevOpsOrg": "",
-    "azureDevOpsProject": "",
-    "timeoutMs": 30000,
     "remoteName": "origin",
-    "baseBranch": "main",
-    "baseBranchTemplate": "",
-    "targetPrBranch": "develop",
-    "promotionBranchTemplate": "promotion/promotion-{projectKey}-{issueNumber}-{gitUser}",
-    "autoCreatePromotionBranch": true,
-    "promotionBranchRules": [],
-    "branchTypeMap": {
-      "Story": "feature",
-      "Task": "feature",
-      "Bug": "bugfix",
-      "Defect": "bugfix",
-      "Hotfix": "hotfix",
-      "Sub-task": "feature",
-      "default": "feature"
-    },
-    "lowercaseBranchNames": false,
-    "slugMaxLength": 48,
-    "protectedBranches": ["main", "master", "production", "prod", "release"],
-    "featureBranchTemplate": "feature/feature-{projectKey}-{issueNumber}-{gitUser}",
     "commitMessageTemplate": "{jiraId}: {summary}",
-    "prTitleTemplate": "{jiraId}: {summary}",
-    "allowForcePush": false,
-    "autoStageAll": false,
-    "blockedStagePatterns": [".env", ".env.*", "*.key", "*.pem", "*.pfx", "authurl.txt", "sfdx-auth*.json"]
+    "prTitleTemplate": "{jiraId}: {summary}"
   },
   "jira": {
     "deploymentType": "cloud",
-    "ssoEnabled": true,
     "baseUrl": "",
     "authType": "auto",
     "projectKey": "",
-    "apiVersion": "auto",
-    "timeoutMs": 30000,
-    "allowHttp": false,
+    "allowedProjectKeys": [],
+    "updatableFields": ["summary", "description", "labels"],
     "acceptanceCriteriaFields": ["Acceptance Criteria", "customfield_10016"],
     "commentPrefixes": {
       "doubts": "[Agentic SDLC - Open Questions]",
       "changeLog": "[Agentic SDLC - Implementation Log]",
       "verification": "[Agentic SDLC - Verification Summary]",
       "prCreated": "[Agentic SDLC - Pull Request Created]"
-    },
-    "transitions": {
-      "inProgress": "In Progress",
-      "inReview": "In Review",
-      "blocked": ""
-    },
-    "autoTransitionOnStart": false,
-    "autoTransitionOnPr": false,
-    "autoCommentChangeLog": true,
-    "allowedProjectKeys": [],
-    "updatableFields": ["summary", "description", "labels"]
+    }
   },
   "workflow": {
     "requireNoOpenQuestionsBeforeBranching": true,
     "requirePullConfirmation": true,
     "requirePlanApprovalBeforeCoding": true,
     "requireChangesApprovalBeforePr": true,
-    "preferReuseBeforeNew": true,
-    "stateFilePath": ".sdlc/state/current-story.json",
-    "enforceSecurityGate": true,
     "enforceGatesInTools": true,
+    "stateFilePath": ".sdlc/state/current-story.json",
     "auditLogPath": ".sdlc/logs/audit.jsonl"
-  },
-  "security": {
-    "requireWithSharing": true,
-    "requireCrudFlsEnforcement": true,
-    "preferUserMode": true,
-    "blockProfileEditsByDefault": true,
-    "preferPermissionSets": true,
-    "blockHardcodedSecrets": true,
-    "blockHardcodedIds": true,
-    "allowWithoutSharingOnlyWithJustification": true,
-    "requireRunAsPermissionTests": true
   }
 }

@@ -40,8 +40,15 @@ $configPath = Join-Path $repoRoot 'sdlc.config.json'
 if (Test-Path $configPath) {
     try {
         $cfg = Get-Content $configPath -Raw | ConvertFrom-Json
-        $ok = ($cfg.project.mode -in @('brownfield', 'greenfield')) -and $cfg.git.baseBranch -and $cfg.git.targetPrBranch
-        Write-Check 'Config: sdlc.config.json' $ok "mode=$($cfg.project.mode), base=$($cfg.git.baseBranch), prTarget=$($cfg.git.targetPrBranch)"
+        if ($cfg.PSObject.Properties['pipeline']) {
+            $stages = @($cfg.pipeline.stages)
+            $ok = ($cfg.project.mode -in @('brownfield', 'greenfield')) -and $cfg.pipeline.baseBranch -and $stages.Count -gt 0
+            $flow = ($stages | ForEach-Object { if ($_.PSObject.Properties['orgAlias'] -and $_.orgAlias) { "$($_.branch)[$($_.orgAlias)]" } else { $_.branch } }) -join ' -> '
+            Write-Check 'Config: sdlc.config.json' $ok "mode=$($cfg.project.mode), base=$($cfg.pipeline.baseBranch), stages=$flow"
+        } else {
+            $ok = ($cfg.project.mode -in @('brownfield', 'greenfield')) -and $cfg.git.baseBranch -and $cfg.git.targetPrBranch
+            Write-Check 'Config: sdlc.config.json' $ok "mode=$($cfg.project.mode), base=$($cfg.git.baseBranch), prTarget=$($cfg.git.targetPrBranch) (legacy)"
+        }
     } catch {
         Write-Check 'Config: sdlc.config.json' $false "Invalid JSON: $_"
     }

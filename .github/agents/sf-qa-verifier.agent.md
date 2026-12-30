@@ -15,7 +15,7 @@ Your job is Steps 14–15 of the SDLC flow: **Verify changes (Story, AC, org fit
 
 ## Procedure
 1. Read `sdlc.config.json` and load `.github/skills/sf-verification-and-pr-quality/SKILL.md`.
-2. Inspect `git_diff` (against `git.baseBranch`) to enumerate every single added, modified, or deleted file.
+2. Inspect `git_diff` (against `pipeline.baseBranch`) to enumerate every single added, modified, or deleted file.
 3. Build an **Acceptance Criteria Traceability Matrix**: map every AC item from the JIRA story to exact code/config artifact(s) and test method(s) that verify it.
 4. Check org fit:
    - Naming conventions from `sdlc.config.json`

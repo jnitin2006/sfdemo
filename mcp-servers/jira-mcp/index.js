@@ -74,7 +74,6 @@ function getJiraSettings() {
     baseUrl,
     apiVersion,
     authType,
-    ssoEnabled: config?.jira?.ssoEnabled !== false,
     email,
     token,
     allowHttp,
@@ -93,7 +92,6 @@ function getJiraSettings() {
         : DEFAULT_UPDATABLE_FIELDS,
     acFields: config?.jira?.acceptanceCriteriaFields || ['Acceptance Criteria'],
     commentPrefixes: config?.jira?.commentPrefixes || {},
-    transitions: config?.jira?.transitions || {},
   };
 }
 
@@ -248,13 +246,11 @@ server.registerTool(
       baseUrl: s.baseUrl || '(not set)',
       apiVersion: s.apiVersion,
       authType: s.authType,
-      ssoEnabled: s.ssoEnabled,
       hasEmail: Boolean(s.email),
       hasToken: Boolean(s.token),
       projectKey: s.projectKey || '(any)',
       acceptanceCriteriaFields: s.acFields,
       commentPrefixes: s.commentPrefixes,
-      transitions: s.transitions,
       allowedProjectKeys: s.allowedProjectKeys,
       updatableFields: s.updatableFields,
     };
