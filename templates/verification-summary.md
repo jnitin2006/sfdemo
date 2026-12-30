@@ -17,6 +17,7 @@
 | Reuse compliance | PASS / FAIL | ... |
 | Companion `-meta.xml` & API version | PASS / FAIL | ... |
 | Salesforce dry-run deploy | PASS / FAIL / SKIPPED | ... |
+| Deploy to stage org (`requireDeploy`) & test level | PASS / PENDING / N/A | ... |
 | Apex tests & coverage (≥ {{MIN_COVERAGE}}%) | PASS / FAIL / SKIPPED | ... |
 | LWC Jest tests | PASS / FAIL / SKIPPED / N/A | ... |
 | Code Analyzer / Static scan | PASS / FAIL / SKIPPED | ... |
@@ -31,5 +32,5 @@
 
 ## 5. Next Decision Needed (GATE 4)
 - **Changes OK?**
-  - **Yes** → I will commit explicit files, push `{{FEATURE_BRANCH}}`, open PR to `{{TARGET_PR_BRANCH}}`, and post the PR link to JIRA.
+  - **Yes** → I will deploy to the stage org first if the stage requires it, ask you to confirm the commit, then commit explicit files, push `{{FEATURE_BRANCH}}`, open PR to `{{TARGET_PR_BRANCH}}`, and post the PR link to JIRA.
   - **No** → Share your feedback and I will rework, re-log to JIRA, and re-verify.

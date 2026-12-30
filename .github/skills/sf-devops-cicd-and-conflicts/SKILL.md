@@ -6,8 +6,8 @@ description: Use when managing Salesforce CI/CD pipelines, DevOps Center work it
 # Salesforce DevOps, CI/CD Pipelines & Conflict Resolution
 
 ## 1. Branch Promotion Model
-Keep branch mapping generic via `sdlc.config.json` (`git.baseBranch` → feature branch → `git.targetPrBranch` → release/prod):
-- **Never commit directly** to protected branches (`master`, `main`, `release`, `production`).
+Keep branch mapping generic via `pipeline` in `sdlc.config.json`: feature branches are cut from `pipeline.baseBranch` and PR into `pipeline.featureTarget`; later stages are promoted per `stages[].promoteVia` (for `type: "release"`, a release branch cut from `createFrom` with approved cherry-picks from `cherryPickFrom`, then a PR to the stage branch). Each stage may map to a Salesforce org (`orgAlias`); with `requireDeploy` the change must deploy successfully there before commit/push.
+- **Never commit directly** to pipeline stage branches or other protected branches (`master`, `main`, `release`, `production`).
 - Validate every PR with: dry-run deploy, Apex tests (coverage ≥ `minimumCodeCoverage`), LWC Jest tests, Code Analyzer, and secret scan.
 - Whether using **Salesforce DevOps Center**, GitHub Actions, GitLab CI, Bitbucket Pipelines, or Azure Pipelines, keep PRs small and scoped to one JIRA story.
 

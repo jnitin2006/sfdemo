@@ -5,7 +5,7 @@ description: Use when running Salesforce CLI (sf) commands for org inspection, a
 
 # Salesforce CLI (`sf`) Org Operations
 
-Always read `salesforce.targetOrgAlias`, `salesforce.protectedOrgAliases`, `salesforce.apiVersion`, and `salesforce.testLevel` from `sdlc.config.json`.
+Always read the target stage's `orgAlias` (`pipeline.stages[]`; an empty alias means the stage has no org), `salesforce.protectedOrgAliases`, `salesforce.apiVersion`, and `salesforce.testLevel` from `sdlc.config.json`.
 
 ## 1. Non-Negotiable Prod Safety Guardrail
 - Before ANY deploy, push, data write, or anonymous Apex execution, verify the target org alias is **NOT** in `salesforce.protectedOrgAliases` (e.g., `prod`, `production`).

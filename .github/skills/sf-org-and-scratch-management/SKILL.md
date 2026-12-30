@@ -19,7 +19,7 @@ sf org display --target-org <alias>
 # Check org limits (API requests, storage, async Apex, etc.)
 sf org list limits --target-org <alias>
 ```
-Always keep `targetOrgAlias` in `sdlc.config.json` aligned with the active non-production environment, and never override `protectedOrgAliases` checks.
+Always keep each pipeline stage's `orgAlias` in `sdlc.config.json` aligned with its non-production environment, and never override `protectedOrgAliases` checks.
 
 ## 2. Scratch Org Definitions (`config/project-scratch-def.json`)
 - Mirror production edition, **features** (e.g., `EnableSetPasswordInApi`, `ServiceCloud`, `Communities`, `PersonAccounts`), and **settings** accurately — avoid enabling random features that don't exist in target orgs!

@@ -1,20 +1,22 @@
 # Secrets and per-user credentials (NEVER commit)
 .env
-.env.local
-.env.*.local
+.env.*
+!.env.example
 *.pfx
+*.p12
+*.keystore
 *.key
 *.pem
 *.crt
 *.jks
+id_rsa*
 sfdx-auth*.json
-authurl.txt
+authurl*.txt
+*.sfdx-url
 
-# Local SDLC runtime state and caches
-.sdlc/state/
-.sdlc/cache/
-.sdlc/reports/
-.sdlc/logs/
+# Local SDLC runtime state, logs, reports, caches and backups
+.sdlc/
+*.bak
 
 # Salesforce DX local artifacts
 .sf/
@@ -24,8 +26,20 @@ coverage/
 **/lwc/jsconfig.json
 node_modules/
 
+# LWC Jest output and caches (keep __tests__/ source committed)
+.jest-cache/
+test-results/
+junit*.xml
+
+# Python
+__pycache__/
+*.pyc
+
 # OS / IDE local noise
 .DS_Store
 Thumbs.db
+desktop.ini
+.idea/
+*.swp
 *.log
 .vscode/*.local.json

@@ -25,7 +25,7 @@ description: Use when building, modifying, reviewing, or debugging Salesforce Fl
 
 ## 4. Reuse, Modularity & Naming
 - Decompose shared logic into **Autolaunched Subflows** (input/output variables clearly typed & described).
-- Follow `salesforce.namingConventions.flowNamingPattern` from `sdlc.config.json` (e.g., `Case_RT_After_SetSLA`).
+- Follow the team's Flow naming pattern (e.g., `Case_RT_After_SetSLA`) and match existing Flows in brownfield orgs.
 - Populate Flow `Description` and element descriptions with the JIRA ID and business intent.
 
 ## 5. Security & Execution Context

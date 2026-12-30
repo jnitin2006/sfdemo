@@ -31,12 +31,15 @@ function formatDateTokens(date = new Date()) {
   const y = String(date.getUTCFullYear());
   const m = String(date.getUTCMonth() + 1).padStart(2, '0');
   const d = String(date.getUTCDate()).padStart(2, '0');
+  const hh = String(date.getUTCHours()).padStart(2, '0');
+  const mm = String(date.getUTCMinutes()).padStart(2, '0');
   return {
     year: y,
     month: m,
     day: d,
     date: `${y}${m}${d}`,
     dateIso: `${y}-${m}-${d}`,
+    time: `${hh}${mm}`,
   };
 }
 
@@ -230,6 +233,7 @@ module.exports = {
   slugify,
   sanitizeBranchSegment,
   resolveBranchType,
+  formatDateTokens,
   buildVariables,
   renderTemplate,
   resolveBranchNames,
