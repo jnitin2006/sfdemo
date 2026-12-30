@@ -16,13 +16,13 @@
       {
         "name": "qa",
         "branch": "qa",
-        "orgAlias": "demo_sf_dev",
-        "testLevel": "RunSpecifiedTests"
+        "orgAlias": ""
       },
       {
         "name": "main",
         "branch": "main",
-        "orgAlias": "",
+        "orgAlias": "demo_sf_dev",
+        "testLevel": "RunSpecifiedTests",
         "promoteVia": {
           "type": "release",
           "createFrom": "main",
@@ -52,8 +52,33 @@
     "provider": "auto",
     "apiUrl": "",
     "remoteName": "origin",
-    "commitMessageTemplate": "{summary}",
-    "prTitleTemplate": "{summary}"
+    "baseBranch": "main",
+    "baseBranchTemplate": "",
+    "targetPrBranch": "qa",
+    "promotionBranchTemplate": "promotion/promotion-{projectKey}-{issueNumber}-{gitUser}",
+    "autoCreatePromotionBranch": true,
+    "promotionBranchRules": [],
+    "branchTypeMap": {
+      "Story": "feature",
+      "Task": "feature",
+      "Bug": "bugfix",
+      "Defect": "bugfix",
+      "Hotfix": "hotfix",
+      "Sub-task": "feature",
+      "default": "feature"
+    },
+    "lowercaseBranchNames": false,
+    "slugMaxLength": 48,
+    "protectedBranches": [
+      "master",
+      "main",
+      "production",
+      "prod",
+      "release"
+    ],
+    "featureBranchTemplate": "feature/feature-{projectKey}-{issueNumber}-{gitUser}",
+    "commitMessageTemplate": "{jiraId}: {summary}",
+    "prTitleTemplate": "{jiraId}: {summary}"
   },
   "jira": {
     "deploymentType": "cloud",

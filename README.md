@@ -103,7 +103,7 @@ flowchart TD
 | **5** | Agent | Fetches & pulls the exact branch named by the Developer | `git_pull_branch` | Never guesses branch name |
 | **6** | Agent | Reports pull result: HEAD before/after, updated commits, clean/dirty state, or conflicts | Pull report output | — |
 | **7** | **Developer** | **GATE 2 — Pull OK?** | — | **No** → Developer fixes pull issue & re-prompts (loops to **5**). **Yes** → Proceed. |
-| **8** | Agent | Previews & creates dynamic feature branch from `pipeline.baseBranch` | `git_resolve_branch_names`, `git_create_feature_branch` | For direct prompts, pass an explicit `branchName`. |
+| **8** | Agent | Previews & creates dynamic feature branch from `pipeline.baseBranch` | `git_resolve_branch_names`, `git_create_feature_branch` | Configured: `{branchType}/{jiraId}-{slug}` |
 | **9** | Agent | Scans repo (and read-only org metadata if connected) for reusable assets | `scripts/Scan-SalesforceReuse.ps1`, `sf-org-reuse-discovery` | Checks Apex, Triggers, LWC, Aura, Flows, Objects, CMDT, Labels, PermSets, Named Credentials |
 | **10** | Agent | Proposes **Reuse-Before-New** plan (Reuse / Extend / Create New, file list, blast radius, security/access, tests, rollback) | [`templates/implementation-plan.md`](./templates/implementation-plan.md) | Applies `brownfield` or `greenfield` skill |
 | **11** | **Developer** | **GATE 3 — Plan OK?** | — | **No** → Developer requests plan changes (loops to **10**). **Yes** → Proceed to coding. |

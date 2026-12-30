@@ -1,5 +1,5 @@
 {
-  "xml.preferences.showSchemaDocumentationType": "none",
+  "xml.preferences.showSchemaDocumentationType": "none", 
   "chat.agent.enabled": true,
   "chat.mcp.discovery.enabled": {
     "claude-desktop": false,
