@@ -49,9 +49,38 @@
     }
   },
   "git": {
-    "provider": "auto",
-    "apiUrl": "",
+    "provider": "github",
+    "ssoEnabled": true,
+    "apiUrl": "https://github.com",
+    "azureDevOpsOrg": "",
+    "azureDevOpsProject": "",
+    "timeoutMs": 30000,
     "remoteName": "origin",
+    "baseBranch": "main",
+    "baseBranchTemplate": "",
+    "targetPrBranch": "qa",
+    "promotionBranchTemplate": "promotion/promotion-{projectKey}-{issueNumber}-{gitUser}",
+    "autoCreatePromotionBranch": true,
+    "promotionBranchRules": [],
+    "branchTypeMap": {
+      "Story": "feature",
+      "Task": "feature",
+      "Bug": "bugfix",
+      "Defect": "bugfix",
+      "Hotfix": "hotfix",
+      "Sub-task": "feature",
+      "default": "feature"
+    },
+    "lowercaseBranchNames": false,
+    "slugMaxLength": 48,
+    "protectedBranches": [
+      "master",
+      "main",
+      "production",
+      "prod",
+      "release"
+    ],
+    "featureBranchTemplate": "feature/feature-{projectKey}-{issueNumber}-{gitUser}",
     "commitMessageTemplate": "{jiraId}: {summary}",
     "prTitleTemplate": "{jiraId}: {summary}"
   },
