@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Case__c</fullName>
+    <description>Escalated Case.</description>
+    <label>Case</label>
+    <externalId>false</externalId>
+    <referenceTo>Case</referenceTo>
+    <relationshipLabel>SLA Escalations</relationshipLabel>
+    <relationshipName>SLA_Escalations</relationshipName>
+    <relationshipOrder>0</relationshipOrder>
+    <reparentableMasterDetail>false</reparentableMasterDetail>
+    <trackTrending>false</trackTrending>
+    <type>MasterDetail</type>
+    <writeRequiresMasterRead>false</writeRequiresMasterRead>
+</CustomField>

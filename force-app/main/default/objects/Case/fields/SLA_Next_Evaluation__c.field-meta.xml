@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>SLA_Next_Evaluation__c</fullName>
+    <description>Internal: next time the SLA monitor must look at this Case (warning start, due date or director threshold). Blank when nothing is pending. Maintained by CRM-TEST-003 SLA automation (CaseSlaHandler / CaseSlaMonitorBatch). Read-only for users.</description>
+    <label>SLA Next Evaluation</label>
+    <required>false</required>
+    <trackHistory>false</trackHistory>
+    <trackTrending>false</trackTrending>
+    <type>DateTime</type>
+</CustomField>
