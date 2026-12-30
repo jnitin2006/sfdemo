@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Notification_Result__c</fullName>
+    <description>Outcome of the notification. Failed notifications are retried up to the configured limit.</description>
+    <label>Notification Result</label>
+    <required>false</required>
+    <type>Picklist</type>
+    <valueSet>
+        <restricted>true</restricted>
+        <valueSetDefinition>
+            <sorted>false</sorted>
+            <value>
+                <fullName>Pending</fullName>
+                <default>false</default>
+                <label>Pending</label>
+            </value>
+            <value>
+                <fullName>Sent</fullName>
+                <default>false</default>
+                <label>Sent</label>
+            </value>
+            <value>
+                <fullName>Failed</fullName>
+                <default>false</default>
+                <label>Failed</label>
+            </value>
+            <value>
+                <fullName>Permanently Failed</fullName>
+                <default>false</default>
+                <label>Permanently Failed</label>
+            </value>
+            <value>
+                <fullName>No Recipients</fullName>
+                <default>false</default>
+                <label>No Recipients</label>
+            </value>
+        </valueSetDefinition>
+    </valueSet>
+</CustomField>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomField xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Warning_Minutes__c</fullName>
+    <description>Business minutes before the due date when the Case enters the Warning window. Must be 0 or more and less than Resolution Minutes.</description>
+    <externalId>false</externalId>
+    <fieldManageability>DeveloperControlled</fieldManageability>
+    <label>Warning Minutes</label>
+    <required>true</required>
+    <precision>8</precision>
+    <scale>0</scale>
+    <type>Number</type>
+    <unique>false</unique>
+</CustomField>
