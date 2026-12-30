@@ -1,0 +1,62 @@
+<template>
+    <table class="slds-table slds-table_cell-buffer slds-table_bordered" aria-label="Column to field mapping">
+        <thead>
+            <tr class="slds-line-height_reset">
+                <th scope="col"><div class="slds-truncate" title="CSV column">CSV column</div></th>
+                <th scope="col"><div class="slds-truncate" title="First value">First value</div></th>
+                <th scope="col"><div class="slds-truncate" title="Field">Field</div></th>
+                <th scope="col"><div class="slds-truncate" title="Find the parent record by">Find the parent record by</div></th>
+            </tr>
+        </thead>
+        <tbody>
+            <template for:each={rows} for:item="row">
+                <tr key={row.key}>
+                    <th scope="row" class="slds-cell-wrap">{row.header}</th>
+                    <td class="slds-cell-wrap"><span class="slds-text-color_weak">{row.sample}</span></td>
+                    <td>
+                        <lightning-combobox
+                            data-column={row.column}
+                            data-name="fieldApiName"
+                            label={row.fieldLabel}
+                            variant="label-hidden"
+                            placeholder="Do not import"
+                            value={row.fieldApiName}
+                            options={fieldOptions}
+                            onchange={handleChange}
+                        ></lightning-combobox>
+                    </td>
+                    <td>
+                        <template lwc:if={row.isLookup}>
+                            <div class="slds-grid slds-gutters_x-small">
+                                <template lwc:if={row.showParentObject}>
+                                    <div class="slds-col">
+                                        <lightning-combobox
+                                            data-column={row.column}
+                                            data-name="parentObject"
+                                            label={row.parentObjectLabel}
+                                            variant="label-hidden"
+                                            value={row.parentObject}
+                                            options={row.parentObjectOptions}
+                                            onchange={handleChange}
+                                        ></lightning-combobox>
+                                    </div>
+                                </template>
+                                <div class="slds-col">
+                                    <lightning-combobox
+                                        data-column={row.column}
+                                        data-name="parentMatchField"
+                                        label={row.parentMatchLabel}
+                                        variant="label-hidden"
+                                        value={row.parentMatchField}
+                                        options={row.parentMatchOptions}
+                                        onchange={handleChange}
+                                    ></lightning-combobox>
+                                </div>
+                            </div>
+                        </template>
+                    </td>
+                </tr>
+            </template>
+        </tbody>
+    </table>
+</template>

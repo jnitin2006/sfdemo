@@ -1,0 +1,21 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<LightningComponentBundle xmlns="http://soap.sforce.com/2006/04/metadata">
+    <apiVersion>67.0</apiVersion>
+    <isExposed>true</isExposed>
+    <masterLabel>CSV Import</masterLabel>
+    <description>Insert, update, upsert or delete records of any object from a CSV file, with lookups matched by Id, External ID or another parent field. Runs with the user's own access.</description>
+    <targets>
+        <target>lightning__AppPage</target>
+        <target>lightning__HomePage</target>
+    </targets>
+    <targetConfigs>
+        <targetConfig targets="lightning__AppPage,lightning__HomePage">
+            <property name="cardTitle" type="String" label="Title" default="CSV Import"/>
+            <property name="allowedObjects" type="String" label="Allowed objects" description="Comma-separated object API names to offer, for example Account,Contact. Leave blank to offer every object the user can change."/>
+            <property name="allowedOperations" type="String" label="Allowed operations" default="Insert,Update,Upsert,Delete" description="Comma-separated: Insert, Update, Upsert, Delete. Delete also needs the CSV Import Delete permission set."/>
+            <property name="maxRows" type="Integer" label="Maximum rows per file" default="50000" min="1" max="50000"/>
+            <property name="defaultBatchSize" type="Integer" label="Default records per batch" default="200" min="1" max="2000"/>
+            <property name="partSize" type="Integer" label="Rows per upload request" default="2000" min="100" max="5000"/>
+        </targetConfig>
+    </targetConfigs>
+</LightningComponentBundle>

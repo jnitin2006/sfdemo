@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<CustomPermission xmlns="http://soap.sforce.com/2006/04/metadata">
+    <description>Lets a person delete records with the CSV Import tab. Without it, the Delete operation is hidden and refused on the server. Object delete access is still required.</description>
+    <isLicensed>false</isLicensed>
+    <label>CSV Import Delete</label>
+</CustomPermission>

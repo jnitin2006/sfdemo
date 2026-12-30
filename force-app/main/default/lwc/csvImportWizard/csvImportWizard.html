@@ -1,0 +1,209 @@
+<template>
+    <lightning-card title={cardTitle} icon-name="doctype:csv">
+        <div class="slds-p-horizontal_medium">
+            <template lwc:if={busy}>
+                <lightning-spinner alternative-text={busyText} size="small"></lightning-spinner>
+                <p class="slds-text-color_weak slds-m-bottom_small" aria-live="polite">{busyText}</p>
+            </template>
+
+            <template lwc:if={error}>
+                <div class="slds-notify slds-notify_alert slds-alert_error slds-m-bottom_small" role="alert">
+                    <span class="slds-assistive-text">Error</span>
+                    <h2 data-id="error">{error}</h2>
+                </div>
+            </template>
+
+            <!-- Step 1: file, object and operation -->
+            <template lwc:if={isSetup}>
+                <lightning-input
+                    data-id="file"
+                    type="file"
+                    label="CSV file"
+                    accept=".csv,text/csv"
+                    onchange={handleFile}
+                ></lightning-input>
+                <template lwc:if={hasFile}>
+                    <p class="slds-m-vertical_x-small" data-id="file-summary">{fileName}: {rowCount} rows found.</p>
+                </template>
+                <div class="slds-grid slds-wrap slds-gutters">
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-combobox
+                            data-id="object"
+                            label="Object"
+                            placeholder="Choose an object"
+                            value={objectApiName}
+                            options={objectOptions}
+                            onchange={handleObjectChange}
+                            required
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-combobox
+                            data-id="operation"
+                            label="Operation"
+                            placeholder="Choose what to do"
+                            value={operation}
+                            options={operationOptions}
+                            onchange={handleOperationChange}
+                            required
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-combobox
+                            label="Date format in the file"
+                            value={dateFormat}
+                            options={dateFormatOptions}
+                            onchange={handleDateFormatChange}
+                        ></lightning-combobox>
+                    </div>
+                    <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                        <lightning-input
+                            type="number"
+                            label="Records saved per batch"
+                            min="1"
+                            max="2000"
+                            step="1"
+                            value={batchSize}
+                            field-level-help="Lower this if other automation on the object makes large batches fail."
+                            onchange={handleBatchSizeChange}
+                        ></lightning-input>
+                    </div>
+                </div>
+                <template lwc:if={showBlankOption}>
+                    <lightning-input
+                        class="slds-m-top_small"
+                        type="checkbox"
+                        label="Blank cells clear the field (otherwise blank cells are ignored)"
+                        checked={blanksClearFields}
+                        onchange={handleBlanksChange}
+                    ></lightning-input>
+                </template>
+                <div class="slds-m-top_medium">
+                    <lightning-button
+                        data-id="next"
+                        variant="brand"
+                        label="Next: map columns"
+                        onclick={goToMapping}
+                        disabled={setupIncomplete}
+                    ></lightning-button>
+                </div>
+            </template>
+
+            <!-- Step 2: matching and mapping -->
+            <template lwc:if={isMap}>
+                <template lwc:if={needsMatch}>
+                    <h3 class="slds-text-heading_small slds-m-bottom_x-small">Find existing records by</h3>
+                    <div class="slds-grid slds-wrap slds-gutters slds-m-bottom_medium">
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox
+                                data-id="match-field"
+                                label="Matching field"
+                                value={matchField}
+                                options={matchFieldOptions}
+                                onchange={handleMatchFieldChange}
+                                required
+                            ></lightning-combobox>
+                        </div>
+                        <div class="slds-col slds-size_1-of-1 slds-medium-size_1-of-2">
+                            <lightning-combobox
+                                data-id="match-column"
+                                label="Column holding it"
+                                value={matchColumnValue}
+                                options={columnOptions}
+                                onchange={handleMatchColumnChange}
+                                required
+                            ></lightning-combobox>
+                        </div>
+                    </div>
+                </template>
+                <template lwc:if={isDelete}>
+                    <p class="slds-m-bottom_small">Only the matching column is used. Other columns are ignored.</p>
+                </template>
+                <template lwc:else>
+                    <h3 class="slds-text-heading_small slds-m-bottom_x-small">Map columns to fields</h3>
+                    <c-csv-import-field-mapping
+                        rows={mappingRows}
+                        field-options={fieldOptions}
+                        onmappingchange={handleMappingChange}
+                    ></c-csv-import-field-mapping>
+                </template>
+                <div class="slds-m-top_medium">
+                    <lightning-button label="Back" onclick={goBackToSetup}></lightning-button>
+                    <lightning-button
+                        data-id="review"
+                        class="slds-m-left_x-small"
+                        variant="brand"
+                        label="Next: review"
+                        onclick={goToReview}
+                    ></lightning-button>
+                </div>
+            </template>
+
+            <!-- Step 3: review -->
+            <template lwc:if={isReview}>
+                <dl class="slds-list_horizontal slds-wrap" data-id="summary">
+                    <dt class="slds-item_label slds-text-color_weak">File</dt>
+                    <dd class="slds-item_detail">{fileName} ({rowCount} rows)</dd>
+                    <dt class="slds-item_label slds-text-color_weak">Object</dt>
+                    <dd class="slds-item_detail">{objectLabel}</dd>
+                    <dt class="slds-item_label slds-text-color_weak">Operation</dt>
+                    <dd class="slds-item_detail">{operation}</dd>
+                    <template lwc:if={needsMatch}>
+                        <dt class="slds-item_label slds-text-color_weak">Matching</dt>
+                        <dd class="slds-item_detail">{matchSummary}</dd>
+                    </template>
+                    <template lwc:if={showMappedCount}>
+                        <dt class="slds-item_label slds-text-color_weak">Mapped columns</dt>
+                        <dd class="slds-item_detail">{mappedCount}</dd>
+                    </template>
+                </dl>
+                <template lwc:if={missingRequired}>
+                    <div class="slds-notify slds-notify_alert slds-alert_warning slds-m-top_small" role="alert">
+                        <h2>Required fields not mapped: {missingRequired}. Rows will fail unless the fields get a value another way.</h2>
+                    </div>
+                </template>
+                <template lwc:if={isDelete}>
+                    <div class="slds-m-top_small">
+                        <lightning-input
+                            data-id="delete-confirmation"
+                            label="Type DELETE to confirm. Deleted records go to the Recycle Bin."
+                            value={deleteConfirmation}
+                            onchange={handleDeleteConfirmation}
+                        ></lightning-input>
+                    </div>
+                </template>
+                <div class="slds-m-top_medium">
+                    <lightning-button label="Back" onclick={goBackToMapping} disabled={busy}></lightning-button>
+                    <lightning-button
+                        data-id="start"
+                        class="slds-m-left_x-small"
+                        variant="brand"
+                        label="Start import"
+                        onclick={handleStart}
+                        disabled={startDisabled}
+                    ></lightning-button>
+                </div>
+            </template>
+
+            <!-- Step 4: progress and results -->
+            <template lwc:if={isRunning}>
+                <p class="slds-m-bottom_x-small" aria-live="polite" data-id="status">{statusText}</p>
+                <lightning-progress-bar value={progress} size="large" aria-label="Import progress"></lightning-progress-bar>
+                <template lwc:if={isDone}>
+                    <p class="slds-m-top_small" data-id="totals">
+                        {status.processed} rows processed: {status.succeeded} succeeded, {status.failed} failed.
+                    </p>
+                    <ul class="slds-m-top_x-small">
+                        <template for:each={resultFiles} for:item="file">
+                            <li key={file.contentDocumentId} class="slds-m-bottom_xx-small">
+                                <lightning-icon icon-name={file.iconName} size="x-small" class="slds-m-right_x-small"></lightning-icon>
+                                <a href={file.url} target="_blank" rel="noopener noreferrer">{file.title}</a>
+                            </li>
+                        </template>
+                    </ul>
+                    <lightning-button class="slds-m-top_medium" label="Start another import" onclick={handleStartOver}></lightning-button>
+                </template>
+            </template>
+        </div>
+    </lightning-card>
+</template>
