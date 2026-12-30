@@ -45,6 +45,11 @@ All agent work in this repository follows the project constitution in [`AGENTS.m
 
 ## 2. End-to-End SDLC Flow (17 Steps & 4 Mandatory Gates)
 
+In this repository, provide requirements and acceptance criteria directly in Copilot Chat
+instead of using the Jira-specific `/sdlc-start` prompt. Set an explicit feature branch
+name such as `feature/short-summary` and use the summary for the commit and PR titles.
+Skip Jira reads and comments, but keep the approval gates below.
+
 The workflow strictly follows the two-swimlane **Developer ↔ Agent** process:
 
 ```mermaid

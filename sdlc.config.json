@@ -49,12 +49,8 @@
     }
   },
   "git": {
-    "provider": "github",
-    "ssoEnabled": true,
-    "apiUrl": "https://github.com",
-    "azureDevOpsOrg": "",
-    "azureDevOpsProject": "",
-    "timeoutMs": 30000,
+    "provider": "auto",
+    "apiUrl": "",
     "remoteName": "origin",
     "baseBranch": "main",
     "baseBranchTemplate": "",
