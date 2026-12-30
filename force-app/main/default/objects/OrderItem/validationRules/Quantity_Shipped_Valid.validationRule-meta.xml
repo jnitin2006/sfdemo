@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<ValidationRule xmlns="http://soap.sforce.com/2006/04/metadata">
+    <fullName>Quantity_Shipped_Valid</fullName>
+    <active>true</active>
+    <description>CRM-TEST-004: Shipped quantity must be between 0 and the ordered quantity.</description>
+    <errorDisplayField>Quantity_Shipped__c</errorDisplayField>
+    <errorConditionFormula>OR(
+    BLANKVALUE(Quantity_Shipped__c, 0) &lt; 0,
+    BLANKVALUE(Quantity_Shipped__c, 0) &gt; Quantity
+)</errorConditionFormula>
+    <errorMessage>Quantity Shipped must be between 0 and the ordered Quantity.</errorMessage>
+</ValidationRule>

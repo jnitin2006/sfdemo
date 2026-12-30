@@ -7,7 +7,7 @@
     "windsurf": false,
     "cursor-global": false,
     "cursor-workspace": false
-  },
+},
   "chat.instructionsFilesLocations": {
     ".github/instructions": true
   },
